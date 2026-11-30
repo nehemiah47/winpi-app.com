@@ -71,7 +71,7 @@
   <!-- TOP HACKATHON & PI UTILITY COMPLIANCE BAR -->
   <div class="bg-[#110824] text-amber-300 text-[11px] px-3 py-1.5 flex items-center justify-between gap-2 border-b border-purple-700/40 sticky top-0 z-50">
     <span class="font-semibold truncate">
-      <strong>18+</strong> &bull; <strong>WINPI</strong> &bull; Pi Network Utility (&pi; Only) &bull; Skill Analytics &amp; Arcade
+      <strong>WINPI</strong> &bull; Pi Network Utility (&pi; Only) &bull; Skill Analytics &amp; Arcade
     </span>
     <span id="winpi-network-badge" class="font-mono font-bold text-purple-200 whitespace-nowrap">
       mainnet
@@ -150,9 +150,9 @@
     <!-- STICKY TOP BRAND HEADER (PI PURPLE & GOLD THEME) -->
     <header class="sticky top-[28px] z-40 bg-[#1d0f38] text-white shadow-lg border-b border-purple-500/25">
       <div class="px-3 py-2.5 flex items-center justify-between gap-2">
-        <button type="button" onclick="switchTopSection('home')" class="flex items-center gap-2 text-left cursor-pointer">
-          <span class="text-xl font-black tracking-tight text-amber-400">WINPI</span>
-          <span class="text-[10px] px-1.5 py-0.5 rounded bg-purple-900/80 text-purple-200 font-semibold border border-purple-500/30">18+</span>
+        <button id="winpi-home-brand-btn" type="button" onclick="goHomePage()" aria-label="WINPI Home"
+          class="flex items-center gap-2 text-left cursor-pointer group">
+          <span class="text-xl font-black tracking-tight text-amber-400 group-hover:text-amber-300 transition">WINPI</span>
         </button>
 
         <div class="flex items-center gap-2">
@@ -170,7 +170,7 @@
             <button type="button" onclick="toggleBalanceVisibility()" class="text-[10px] font-bold text-purple-200 hover:text-white cursor-pointer" title="Toggle balance visibility">
               Hide
             </button>
-            <button type="button" onclick="switchTopSection('account')" class="text-xs font-extrabold text-amber-300 whitespace-nowrap cursor-pointer">
+            <button type="button" onclick="openSectionBranch('account', 'My Account', 'Pi Wallet & Account Controls')" class="text-xs font-extrabold text-amber-300 whitespace-nowrap cursor-pointer">
               <span id="header-balance-display">0.00 &pi;</span>
             </button>
             <button type="button" onclick="openDepositModal()" aria-label="Deposit Pi"
@@ -183,53 +183,77 @@
 
       <!-- PRIMARY TOP NAVIGATION TABS -->
       <nav class="flex items-center gap-1 px-2 py-1.5 bg-[#26144a] overflow-x-auto no-scrollbar border-t border-purple-500/20 text-xs font-bold">
-        <button id="nav-home" type="button" onclick="switchTopSection('home')"
+        <button id="nav-home" type="button" onclick="openSectionBranch('home', 'Home', 'WINPI Main Overview')"
           class="top-nav-btn px-3 py-1.5 rounded-lg bg-amber-400 text-[#180b30] whitespace-nowrap cursor-pointer">
           HOME
         </button>
-        <button id="nav-sports" type="button" onclick="switchTopSection('sports')"
+        <button id="nav-sports" type="button" onclick="openSectionBranch('sports', 'Sports', 'All Sports & Fixtures')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
           SPORTS
         </button>
-        <button id="nav-live" type="button" onclick="switchTopSection('live')"
+        <button id="nav-live" type="button" onclick="openSectionBranch('live', 'Live', 'Live In-Play Matches')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap flex items-center gap-1.5 cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-amber-400 winpi-live-dot"></span>
           LIVE
         </button>
-        <button id="nav-upcoming" type="button" onclick="switchTopSection('upcoming')"
+        <button id="nav-upcoming" type="button" onclick="openSectionBranch('upcoming', 'Upcoming', 'Scheduled Fixtures by Match Date')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
           UPCOMING
         </button>
-        <button id="nav-countries" type="button" onclick="switchTopSection('countries')"
+        <button id="nav-countries" type="button" onclick="openSectionBranch('countries', 'Countries & Leagues', 'Global Pioneer Leagues')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
           COUNTRIES &amp; LEAGUES
         </button>
-        <button id="nav-popular" type="button" onclick="switchTopSection('popular')"
+        <button id="nav-popular" type="button" onclick="openSectionBranch('popular', 'Popular & Analytics', 'H2H, Form, Stats & Markets')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
           POPULAR &amp; ANALYTICS
         </button>
-        <button id="nav-casino" type="button" onclick="switchTopSection('casino')"
+        <button id="nav-casino" type="button" onclick="openSectionBranch('casino', 'WINPI Casino', 'Exclusives, Slots, Crash & Gameshows')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
           WINPI CASINO
         </button>
-        <button id="nav-virtuals" type="button" onclick="switchTopSection('virtuals')"
+        <button id="nav-virtuals" type="button" onclick="openSectionBranch('virtuals', 'Virtuals', 'Virtual Leagues & Cups')"
           class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
           VIRTUALS
+        </button>
+        <button id="nav-ads" type="button" onclick="openSectionBranch('ads', 'Pi Ads', 'Pi Ad Network & Checklist')"
+          class="top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 whitespace-nowrap cursor-pointer">
+          PI ADS
         </button>
       </nav>
     </header>
 
     <!-- MAIN CONTENT CONTAINER -->
     <main id="main-content" class="flex-1 px-3 pt-3 space-y-4"></main>
+
+    <!-- FOOTER WITH PRIVACY & TERMS + 18+ BADGE -->
+    <footer class="px-3 pt-4 pb-2">
+      <div class="bg-[#1b0e36] border border-purple-500/25 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3 font-bold">
+          <a href="/privacy.html" target="_blank" rel="noopener noreferrer"
+            class="text-amber-300 hover:text-amber-200 underline cursor-pointer">
+            Privacy
+          </a>
+          <span class="text-purple-500">&bull;</span>
+          <a href="/terms.html" target="_blank" rel="noopener noreferrer"
+            class="text-amber-300 hover:text-amber-200 underline cursor-pointer">
+            Terms
+          </a>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-black tracking-wide">
+          18+
+        </span>
+      </div>
+    </footer>
   </div>
 
   <!-- BOTTOM NAVIGATION BAR (5 ITEMS) -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#140928] border-t border-purple-500/30 text-white grid grid-cols-5 py-1.5 text-[11px] font-semibold">
-    <button id="bnav-menu" type="button" onclick="switchTopSection('countries')" class="flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
+    <button id="bnav-menu" type="button" onclick="openSectionBranch('countries', 'Leagues Countries', 'Global Pioneer Countries & Competitions')" class="flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
       <span class="text-xs font-black">Leagues</span>
       <span class="text-[10px]">Countries</span>
     </button>
-    <button id="bnav-sports" type="button" onclick="switchTopSection('sports')" class="flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
+    <button id="bnav-sports" type="button" onclick="openSectionBranch('sports', 'Sports', 'Fixtures & Markets')" class="flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
       <span class="text-xs font-black">Sports</span>
       <span class="text-[10px]">Fixtures</span>
     </button>
@@ -237,11 +261,11 @@
       <span class="text-xs font-black">Betslip</span>
       <span class="text-[10px]">Slip (<span id="bottom-slip-count">0</span>)</span>
     </button>
-    <button id="bnav-mybets" type="button" onclick="switchTopSection('mybets')" class="relative flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
+    <button id="bnav-mybets" type="button" onclick="openSectionBranch('mybets', 'My Picks', 'Active & Settled Pi Picks')" class="relative flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
       <span class="text-xs font-black">My Picks</span>
       <span class="text-[10px]">History (<span id="bottom-mybets-count">0</span>)</span>
     </button>
-    <button id="bnav-account" type="button" onclick="switchTopSection('account')" class="flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
+    <button id="bnav-account" type="button" onclick="openSectionBranch('account', 'My Account', 'Profile, Logout & Pi Wallet')" class="flex flex-col items-center justify-center py-1 text-purple-200 hover:text-amber-300 cursor-pointer">
       <span class="text-xs font-black">Account</span>
       <span class="text-[10px]">&pi; Wallet</span>
     </button>
@@ -460,6 +484,12 @@
       balancePi: 0.00,
       balanceHidden: false,
       topSection: "home",
+      branchHistory: [],
+      branchMeta: {
+        title: "Home",
+        subtitle: "WINPI Main Overview",
+        detail: "All sports, Pioneer leagues, and Pi utility features."
+      },
       selectedSport: "ALL",
       selectedCalendarDayIndex: 1,
       selectedCountry: null,
@@ -473,7 +503,14 @@
       betslip: [],
       lastClearedSelections: [],
       myBets: [],
-      expandedCountries: {}
+      expandedCountries: {},
+      adsSettings: {
+        enabled: true,
+        adType: "rewarded",
+        placement: "match_analytics_banner",
+        rewardPi: 0.10,
+        lastAdMessage: "Pi Ad Network ready on WINPI."
+      }
     };
 
     function getAnchorDate() {
@@ -554,945 +591,95 @@
     // 2. GLOBAL PIONEER COUNTRIES & LEAGUES DATASET (ALPHABETICAL A-Z + FLAGS)
     // =========================================================================
     const PIONEER_COUNTRIES = [
-      {
-        name: "Afghanistan",
-        flag: "\uD83C\uDDE6\uD83C\uDDEB",
-        code: "AFG",
-        count: 4,
-        leagues: [
-          { name: "All Afghanistan Leagues", matches: 4 },
-          { name: "Afghanistan Champions League", matches: 4 }
-        ]
-      },
-      {
-        name: "Albania",
-        flag: "\uD83C\uDDE6\uD83C\uDDF1",
-        code: "ALB",
-        count: 6,
-        leagues: [
-          { name: "All Albania Leagues", matches: 6 },
-          { name: "Kategoria Superiore", matches: 6 }
-        ]
-      },
-      {
-        name: "Algeria",
-        flag: "\uD83C\uDDE9\uD83C\uDDFF",
-        code: "DZA",
-        count: 10,
-        leagues: [
-          { name: "All Algeria Leagues", matches: 10 },
-          { name: "Ligue Professionnelle 1", matches: 10 }
-        ]
-      },
-      {
-        name: "Andorra",
-        flag: "\uD83C\uDDE6\uD83C\uDDE9",
-        code: "AND",
-        count: 3,
-        leagues: [
-          { name: "All Andorra Leagues", matches: 3 },
-          { name: "Primera Divisio", matches: 3 }
-        ]
-      },
-      {
-        name: "Angola",
-        flag: "\uD83C\uDDE6\uD83C\uDDF4",
-        code: "AGO",
-        count: 8,
-        leagues: [
-          { name: "All Angola Leagues", matches: 8 },
-          { name: "Girabola", matches: 8 }
-        ]
-      },
-      {
-        name: "Argentina",
-        flag: "\uD83C\uDDE6\uD83C\uDDF7",
-        code: "ARG",
-        count: 14,
-        leagues: [
-          { name: "All Argentina Leagues", matches: 14 },
-          { name: "Liga Profesional", matches: 14 }
-        ]
-      },
-      {
-        name: "Armenia",
-        flag: "\uD83C\uDDE6\uD83C\uDDF2",
-        code: "ARM",
-        count: 5,
-        leagues: [
-          { name: "All Armenia Leagues", matches: 5 },
-          { name: "Armenian Premier League", matches: 5 }
-        ]
-      },
-      {
-        name: "Australia",
-        flag: "\uD83C\uDDE6\uD83C\uDDFA",
-        code: "AUS",
-        count: 9,
-        leagues: [
-          { name: "All Australia Leagues", matches: 9 },
-          { name: "A-League Men", matches: 9 }
-        ]
-      },
-      {
-        name: "Austria",
-        flag: "\uD83C\uDDE6\uD83C\uDDF9",
-        code: "AUT",
-        count: 8,
-        leagues: [
-          { name: "All Austria Leagues", matches: 8 },
-          { name: "Austrian Bundesliga", matches: 8 }
-        ]
-      },
-      {
-        name: "Azerbaijan",
-        flag: "\uD83C\uDDE6\uD83C\uDDFF",
-        code: "AZE",
-        count: 6,
-        leagues: [
-          { name: "All Azerbaijan Leagues", matches: 6 },
-          { name: "Premyer Liqa", matches: 6 }
-        ]
-      },
-      {
-        name: "Bosnia and Herzegovina",
-        flag: "\uD83C\uDDE7\uD83C\uDDE6",
-        code: "BIH",
-        count: 8,
-        leagues: [
-          { name: "All Bosnia Leagues", matches: 8 },
-          { name: "Premijer Liga BiH", matches: 8 }
-        ]
-      },
-      {
-        name: "Botswana",
-        flag: "\uD83C\uDDE7\uD83C\uDDFC",
-        code: "BWA",
-        count: 7,
-        leagues: [
-          { name: "All Botswana Leagues", matches: 7 },
-          { name: "Botswana Premier League", matches: 7 }
-        ]
-      },
-      {
-        name: "Brazil",
-        flag: "\uD83C\uDDE7\uD83C\uDDF7",
-        code: "BRA",
-        count: 21,
-        leagues: [
-          { name: "All Brazil Leagues", matches: 21 },
-          { name: "Serie A Betano", matches: 11 },
-          { name: "Serie B", matches: 10 }
-        ]
-      },
-      {
-        name: "Bulgaria",
-        flag: "\uD83C\uDDE7\uD83C\uDDEC",
-        code: "BGR",
-        count: 15,
-        leagues: [
-          { name: "All Bulgaria Leagues", matches: 15 },
-          { name: "First League", matches: 9 },
-          { name: "Second League", matches: 6 }
-        ]
-      },
-      {
-        name: "Burundi",
-        flag: "\uD83C\uDDE7\uD83C\uDDEE",
-        code: "BDI",
-        count: 14,
-        leagues: [
-          { name: "All Burundi Leagues", matches: 14 },
-          { name: "Primus League Burundi", matches: 8 },
-          { name: "Coupe du President", matches: 4 },
-          { name: "Ligue B Burundi", matches: 2 }
-        ]
-      },
-      {
-        name: "Cambodia",
-        flag: "\uD83C\uDDF0\uD83C\uDDED",
-        code: "KHM",
-        count: 2,
-        leagues: [
-          { name: "All Cambodia Leagues", matches: 2 },
-          { name: "Cambodian Premier League", matches: 2 }
-        ]
-      },
-      {
-        name: "Chile",
-        flag: "\uD83C\uDDE8\uD83C\uDDF1",
-        code: "CHL",
-        count: 11,
-        leagues: [
-          { name: "All Chile Leagues", matches: 11 },
-          { name: "Primera Division", matches: 11 }
-        ]
-      },
-      {
-        name: "Chinese Taipei",
-        flag: "\uD83C\uDDF9\uD83C\uDDFC",
-        code: "TPE",
-        count: 4,
-        leagues: [
-          { name: "All Chinese Taipei Leagues", matches: 4 },
-          { name: "Taiwan Football Premier League", matches: 4 }
-        ]
-      },
-      {
-        name: "Colombia",
-        flag: "\uD83C\uDDE8\uD83C\uDDF4",
-        code: "COL",
-        count: 5,
-        leagues: [
-          { name: "All Colombia Leagues", matches: 5 },
-          { name: "Liga BetPlay Dimayor", matches: 5 }
-        ]
-      },
-      {
-        name: "Costa Rica",
-        flag: "\uD83C\uDDE8\uD83C\uDDF7",
-        code: "CRI",
-        count: 4,
-        leagues: [
-          { name: "All Costa Rica Leagues", matches: 4 },
-          { name: "Primera Division", matches: 4 }
-        ]
-      },
-      {
-        name: "Croatia",
-        flag: "\uD83C\uDDED\uD83C\uDDF7",
-        code: "HRV",
-        count: 8,
-        leagues: [
-          { name: "All Croatia Leagues", matches: 8 },
-          { name: "HNL", matches: 8 }
-        ]
-      },
-      {
-        name: "Czech Republic",
-        flag: "\uD83C\uDDE8\uD83C\uDDFF",
-        code: "CZE",
-        count: 16,
-        leagues: [
-          { name: "All Czech Republic Leagues", matches: 16 },
-          { name: "Chance Liga", matches: 9 },
-          { name: "FNL", matches: 7 }
-        ]
-      },
-      {
-        name: "Denmark",
-        flag: "\uD83C\uDDE9\uD83C\uDDF0",
-        code: "DNK",
-        count: 14,
-        leagues: [
-          { name: "All Denmark Leagues", matches: 14 },
-          { name: "Superliga", matches: 8 },
-          { name: "1st Division", matches: 6 }
-        ]
-      },
-      {
-        name: "Dominican Republic",
-        flag: "\uD83C\uDDE9\uD83C\uDDF4",
-        code: "DOM",
-        count: 1,
-        leagues: [
-          { name: "All Dominican Republic Leagues", matches: 1 },
-          { name: "Liga Dominicana de Futbol", matches: 1 }
-        ]
-      },
-      {
-        name: "Ecuador",
-        flag: "\uD83C\uDDEA\uD83C\uDDE8",
-        code: "ECU",
-        count: 4,
-        leagues: [
-          { name: "All Ecuador Leagues", matches: 4 },
-          { name: "LigaPro Serie A", matches: 4 }
-        ]
-      },
-      {
-        name: "El Salvador",
-        flag: "\uD83C\uDDF8\uD83C\uDDFB",
-        code: "SLV",
-        count: 4,
-        leagues: [
-          { name: "All El Salvador Leagues", matches: 4 },
-          { name: "Primera Division", matches: 4 }
-        ]
-      },
-      {
-        name: "England",
-        flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F",
-        code: "ENG",
-        count: 38,
-        leagues: [
-          { name: "All England Leagues", matches: 38 },
-          { name: "Premier League", matches: 10 },
-          { name: "EFL Championship", matches: 12 },
-          { name: "League One & Two", matches: 16 }
-        ]
-      },
-      {
-        name: "Ethiopia",
-        flag: "\uD83C\uDDEA\uD83C\uDDF9",
-        code: "ETH",
-        count: 11,
-        leagues: [
-          { name: "All Ethiopia Leagues", matches: 11 },
-          { name: "Ethiopian Premier League", matches: 7 },
-          { name: "Ethio Cup", matches: 4 }
-        ]
-      },
-      {
-        name: "Georgia",
-        flag: "\uD83C\uDDEC\uD83C\uDDEA",
-        code: "GEO",
-        count: 1,
-        leagues: [
-          { name: "All Georgia Leagues", matches: 1 },
-          { name: "Erovnuli Liga", matches: 1 }
-        ]
-      },
-      {
-        name: "Ghana",
-        flag: "\uD83C\uDDEC\uD83C\uDDED",
-        code: "GHA",
-        count: 13,
-        leagues: [
-          { name: "All Ghana Leagues", matches: 13 },
-          { name: "Ghana Premier League", matches: 8 },
-          { name: "FA Cup Ghana", matches: 5 }
-        ]
-      },
-      {
-        name: "Hong Kong",
-        flag: "\uD83C\uDDED\uD83C\uDDF0",
-        code: "HKG",
-        count: 8,
-        leagues: [
-          { name: "All Hong Kong Leagues", matches: 8 },
-          { name: "Hong Kong Premier League", matches: 8 }
-        ]
-      },
-      {
-        name: "Hungary",
-        flag: "\uD83C\uDDED\uD83C\uDDFA",
-        code: "HUN",
-        count: 8,
-        leagues: [
-          { name: "All Hungary Leagues", matches: 8 },
-          { name: "NB I", matches: 8 }
-        ]
-      },
-      {
-        name: "India",
-        flag: "\uD83C\uDDEE\uD83C\uDDF3",
-        code: "IND",
-        count: 4,
-        leagues: [
-          { name: "All India Leagues", matches: 4 },
-          { name: "Indian Super League", matches: 4 }
-        ]
-      },
-      {
-        name: "Indonesia",
-        flag: "\uD83C\uDDEE\uD83C\uDDE9",
-        code: "IDN",
-        count: 11,
-        leagues: [
-          { name: "All Indonesia Leagues", matches: 11 },
-          { name: "Liga 1 Indonesia", matches: 11 }
-        ]
-      },
-      {
-        name: "Iraq",
-        flag: "\uD83C\uDDEE\uD83C\uDDF6",
-        code: "IRQ",
-        count: 6,
-        leagues: [
-          { name: "All Iraq Leagues", matches: 6 },
-          { name: "Iraq Stars League", matches: 6 }
-        ]
-      },
-      {
-        name: "Ireland",
-        flag: "\uD83C\uDDEE\uD83C\uDDEA",
-        code: "IRL",
-        count: 3,
-        leagues: [
-          { name: "All Ireland Leagues", matches: 3 },
-          { name: "League of Ireland Premier", matches: 3 }
-        ]
-      },
-      {
-        name: "Jamaica",
-        flag: "\uD83C\uDDEF\uD83C\uDDF2",
-        code: "JAM",
-        count: 1,
-        leagues: [
-          { name: "All Jamaica Leagues", matches: 1 },
-          { name: "Jamaica Premier League", matches: 1 }
-        ]
-      },
-      {
-        name: "Japan",
-        flag: "\uD83C\uDDEF\uD83C\uDDF5",
-        code: "JPN",
-        count: 28,
-        leagues: [
-          { name: "All Japan Leagues", matches: 28 },
-          { name: "J1 League", matches: 16 },
-          { name: "J2 League", matches: 12 }
-        ]
-      },
-      {
-        name: "Jordan",
-        flag: "\uD83C\uDDEF\uD83C\uDDF4",
-        code: "JOR",
-        count: 2,
-        leagues: [
-          { name: "All Jordan Leagues", matches: 2 },
-          { name: "Jordan Pro League", matches: 2 }
-        ]
-      },
-      {
-        name: "Kenya",
-        flag: "\uD83C\uDDF0\uD83C\uDDEA",
-        code: "KEN",
-        count: 15,
-        leagues: [
-          { name: "All Kenya Leagues", matches: 15 },
-          { name: "FKF Premier League", matches: 9 },
-          { name: "Mozzart Bet Cup", matches: 4 },
-          { name: "National Super League", matches: 2 }
-        ]
-      },
-      {
-        name: "Kosovo",
-        flag: "\uD83C\uDDFD\uD83C\uDDF0",
-        code: "XKX",
-        count: 2,
-        leagues: [
-          { name: "All Kosovo Leagues", matches: 2 },
-          { name: "Superliga", matches: 2 }
-        ]
-      },
-      {
-        name: "Kuwait",
-        flag: "\uD83C\uDDF0\uD83C\uDDFC",
-        code: "KWT",
-        count: 2,
-        leagues: [
-          { name: "All Kuwait Leagues", matches: 2 },
-          { name: "Kuwait Premier League", matches: 2 }
-        ]
-      },
-      {
-        name: "Luxembourg",
-        flag: "\uD83C\uDDF1\uD83C\uDDFA",
-        code: "LUX",
-        count: 2,
-        leagues: [
-          { name: "All Luxembourg Leagues", matches: 2 },
-          { name: "BGL Ligue", matches: 2 }
-        ]
-      },
-      {
-        name: "Malaysia",
-        flag: "\uD83C\uDDF2\uD83C\uDDFE",
-        code: "MYS",
-        count: 1,
-        leagues: [
-          { name: "All Malaysia Leagues", matches: 1 },
-          { name: "Malaysia Super League", matches: 1 }
-        ]
-      },
-      {
-        name: "Mali",
-        flag: "\uD83C\uDDF2\uD83C\uDDF1",
-        code: "MLI",
-        count: 8,
-        leagues: [
-          { name: "All Mali Leagues", matches: 8 },
-          { name: "Ligue 1 Mali", matches: 5 },
-          { name: "Coupe du Mali", matches: 3 }
-        ]
-      },
-      {
-        name: "Malta",
-        flag: "\uD83C\uDDF2\uD83C\uDDF9",
-        code: "MLT",
-        count: 12,
-        leagues: [
-          { name: "All Malta Leagues", matches: 12 },
-          { name: "Malta Premier League", matches: 12 }
-        ]
-      },
-      {
-        name: "Mexico",
-        flag: "\uD83C\uDDF2\uD83C\uDDFD",
-        code: "MEX",
-        count: 13,
-        leagues: [
-          { name: "All Mexico Leagues", matches: 13 },
-          { name: "Liga MX", matches: 9 },
-          { name: "Liga de Expansion MX", matches: 4 }
-        ]
-      },
-      {
-        name: "Morocco",
-        flag: "\uD83C\uDDF2\uD83C\uDDE6",
-        code: "MAR",
-        count: 14,
-        leagues: [
-          { name: "All Morocco Leagues", matches: 14 },
-          { name: "Botola Pro Inwi", matches: 9 },
-          { name: "Coupe du Trone", matches: 5 }
-        ]
-      },
-      {
-        name: "Netherlands",
-        flag: "\uD83C\uDDF3\uD83C\uDDF1",
-        code: "NLD",
-        count: 28,
-        leagues: [
-          { name: "All Netherlands Leagues", matches: 28 },
-          { name: "Eredivisie", matches: 12 },
-          { name: "Eerste Divisie", matches: 16 }
-        ]
-      },
-      {
-        name: "New Zealand",
-        flag: "\uD83C\uDDF3\uD83C\uDDFF",
-        code: "NZL",
-        count: 4,
-        leagues: [
-          { name: "All New Zealand Leagues", matches: 4 },
-          { name: "New Zealand National League", matches: 4 }
-        ]
-      },
-      {
-        name: "Nigeria",
-        flag: "\uD83C\uDDF3\uD83C\uDDEC",
-        code: "NGA",
-        count: 22,
-        leagues: [
-          { name: "All Nigeria Leagues", matches: 22 },
-          { name: "NPFL Nigeria Premier", matches: 12 },
-          { name: "President Federation Cup", matches: 6 },
-          { name: "NNL Championship", matches: 4 }
-        ]
-      },
-      {
-        name: "Northern Ireland",
-        flag: "\uD83C\uDDEC\uD83C\uDDE7",
-        code: "NIR",
-        count: 11,
-        leagues: [
-          { name: "All Northern Ireland Leagues", matches: 11 },
-          { name: "Premiership", matches: 7 },
-          { name: "Championship", matches: 2 },
-          { name: "National Conference League Premier", matches: 2 }
-        ]
-      },
-      {
-        name: "Norway",
-        flag: "\uD83C\uDDF3\uD83C\uDDF4",
-        code: "NOR",
-        count: 11,
-        leagues: [
-          { name: "All Norway Leagues", matches: 11 },
-          { name: "Eliteserien", matches: 11 }
-        ]
-      },
-      {
-        name: "Oman",
-        flag: "\uD83C\uDDF4\uD83C\uDDF2",
-        code: "OMN",
-        count: 6,
-        leagues: [
-          { name: "All Oman Leagues", matches: 6 },
-          { name: "Oman Professional League", matches: 6 }
-        ]
-      },
-      {
-        name: "Panama",
-        flag: "\uD83C\uDDF5\uD83C\uDDE6",
-        code: "PAN",
-        count: 1,
-        leagues: [
-          { name: "All Panama Leagues", matches: 1 },
-          { name: "LPF Panama", matches: 1 }
-        ]
-      },
-      {
-        name: "Paraguay",
-        flag: "\uD83C\uDDF5\uD83C\uDDFE",
-        code: "PRY",
-        count: 4,
-        leagues: [
-          { name: "All Paraguay Leagues", matches: 4 },
-          { name: "Division de Honor, Apertura", matches: 4 }
-        ]
-      },
-      {
-        name: "Peru",
-        flag: "\uD83C\uDDF5\uD83C\uDDEA",
-        code: "PER",
-        count: 1,
-        leagues: [
-          { name: "All Peru Leagues", matches: 1 },
-          { name: "Liga 1 Peru", matches: 1 }
-        ]
-      },
-      {
-        name: "Philippines",
-        flag: "\uD83C\uDDF5\uD83C\uDDED",
-        code: "PHL",
-        count: 2,
-        leagues: [
-          { name: "All Philippines Leagues", matches: 2 },
-          { name: "Philippines Football League", matches: 2 }
-        ]
-      },
-      {
-        name: "Poland",
-        flag: "\uD83C\uDDF5\uD83C\uDDF1",
-        code: "POL",
-        count: 24,
-        leagues: [
-          { name: "All Poland Leagues", matches: 24 },
-          { name: "Ekstraklasa", matches: 10 },
-          { name: "I Liga", matches: 8 },
-          { name: "II Liga", matches: 2 },
-          { name: "III Liga, Group 1", matches: 1 },
-          { name: "III Liga, Group 3", matches: 1 },
-          { name: "III Liga, Group 4", matches: 2 }
-        ]
-      },
-      {
-        name: "Portugal",
-        flag: "\uD83C\uDDF5\uD83C\uDDF9",
-        code: "PRT",
-        count: 60,
-        leagues: [
-          { name: "All Portugal Leagues", matches: 60 },
-          { name: "Liga Portugal", matches: 9 },
-          { name: "Liga Portugal 2", matches: 8 },
-          { name: "Liga Portugal 3", matches: 10 },
-          { name: "Campeonato de Portugal", matches: 24 },
-          { name: "U19 Championship", matches: 6 },
-          { name: "U19 Division 2", matches: 3 }
-        ]
-      },
-      {
-        name: "Qatar",
-        flag: "\uD83C\uDDF6\uD83C\uDDE6",
-        code: "QAT",
-        count: 3,
-        leagues: [
-          { name: "All Qatar Leagues", matches: 3 },
-          { name: "Qatar Stars League", matches: 3 }
-        ]
-      },
-      {
-        name: "Republic of Korea",
-        flag: "\uD83C\uDDF0\uD83C\uDDF7",
-        code: "KOR",
-        count: 11,
-        leagues: [
-          { name: "All Korea Leagues", matches: 11 },
-          { name: "K League 1", matches: 7 },
-          { name: "K League 2", matches: 4 }
-        ]
-      },
-      {
-        name: "Romania",
-        flag: "\uD83C\uDDF7\uD83C\uDDF4",
-        code: "ROU",
-        count: 34,
-        leagues: [
-          { name: "All Romania Leagues", matches: 34 },
-          { name: "Liga I", matches: 21 },
-          { name: "Liga 2", matches: 2 },
-          { name: "Romania Cup", matches: 11 }
-        ]
-      },
-      {
-        name: "Rwanda",
-        flag: "\uD83C\uDDF7\uD83C\uDDFC",
-        code: "RWA",
-        count: 12,
-        leagues: [
-          { name: "All Rwanda Leagues", matches: 12 },
-          { name: "Rwanda Premier League", matches: 7 },
-          { name: "Peace Cup Rwanda", matches: 3 },
-          { name: "Second Division Rwanda", matches: 2 }
-        ]
-      },
-      {
-        name: "San Marino",
-        flag: "\uD83C\uDDF8\uD83C\uDDF2",
-        code: "SMR",
-        count: 1,
-        leagues: [
-          { name: "All San Marino Leagues", matches: 1 },
-          { name: "Campionato Sammarinese", matches: 1 }
-        ]
-      },
-      {
-        name: "Saudi Arabia",
-        flag: "\uD83C\uDDF8\uD83C\uDDE6",
-        code: "SAU",
-        count: 13,
-        leagues: [
-          { name: "All Saudi Arabia Leagues", matches: 13 },
-          { name: "Saudi Pro League", matches: 8 },
-          { name: "First Division League", matches: 5 }
-        ]
-      },
-      {
-        name: "Scotland",
-        flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC73\uDB40\uDC63\uDB40\uDC74\uDB40\uDC7F",
-        code: "SCO",
-        count: 49,
-        leagues: [
-          { name: "All Scotland Leagues", matches: 49 },
-          { name: "Scottish Premiership", matches: 12 },
-          { name: "Scottish Championship", matches: 10 },
-          { name: "League One & Two", matches: 27 }
-        ]
-      },
-      {
-        name: "Senegal",
-        flag: "\uD83C\uDDF8\uD83C\uDDF3",
-        code: "SEN",
-        count: 10,
-        leagues: [
-          { name: "All Senegal Leagues", matches: 10 },
-          { name: "Ligue 1 Senegal", matches: 6 },
-          { name: "Coupe du Senegal", matches: 4 }
-        ]
-      },
-      {
-        name: "Serbia",
-        flag: "\uD83C\uDDF7\uD83C\uDDF8",
-        code: "SRB",
-        count: 9,
-        leagues: [
-          { name: "All Serbia Leagues", matches: 9 },
-          { name: "SuperLiga Srbije", matches: 9 }
-        ]
-      },
-      {
-        name: "Singapore",
-        flag: "\uD83C\uDDF8\uD83C\uDDEC",
-        code: "SGP",
-        count: 2,
-        leagues: [
-          { name: "All Singapore Leagues", matches: 2 },
-          { name: "Singapore Premier League", matches: 2 }
-        ]
-      },
-      {
-        name: "Slovenia",
-        flag: "\uD83C\uDDF8\uD83C\uDDEE",
-        code: "SVN",
-        count: 6,
-        leagues: [
-          { name: "All Slovenia Leagues", matches: 6 },
-          { name: "PrvaLiga", matches: 6 }
-        ]
-      },
-      {
-        name: "South Africa",
-        flag: "\uD83C\uDDFF\uD83C\uDDE6",
-        code: "ZAF",
-        count: 19,
-        leagues: [
-          { name: "All South Africa Leagues", matches: 19 },
-          { name: "Betway Premiership SA", matches: 11 },
-          { name: "Nedbank Cup", matches: 5 },
-          { name: "Motsepe Foundation Championship", matches: 3 }
-        ]
-      },
-      {
-        name: "Sweden",
-        flag: "\uD83C\uDDF8\uD83C\uDDEA",
-        code: "SWE",
-        count: 8,
-        leagues: [
-          { name: "All Sweden Leagues", matches: 8 },
-          { name: "Allsvenskan", matches: 8 }
-        ]
-      },
-      {
-        name: "Switzerland",
-        flag: "\uD83C\uDDE8\uD83C\uDDED",
-        code: "CHE",
-        count: 8,
-        leagues: [
-          { name: "All Switzerland Leagues", matches: 8 },
-          { name: "Super League", matches: 8 }
-        ]
-      },
-      {
-        name: "Tanzania",
-        flag: "\uD83C\uDDF9\uD83C\uDDFF",
-        code: "TZA",
-        count: 18,
-        leagues: [
-          { name: "All Tanzania Leagues", matches: 18 },
-          { name: "NBC Premier League", matches: 10 },
-          { name: "CRDB Bank Federation Cup", matches: 5 },
-          { name: "Championship Tanzania", matches: 3 }
-        ]
-      },
-      {
-        name: "Thailand",
-        flag: "\uD83C\uDDF9\uD83C\uDDED",
-        code: "THA",
-        count: 8,
-        leagues: [
-          { name: "All Thailand Leagues", matches: 8 },
-          { name: "Thai League 1", matches: 8 }
-        ]
-      },
-      {
-        name: "Tunisia",
-        flag: "\uD83C\uDDF9\uD83C\uDDF3",
-        code: "TUN",
-        count: 11,
-        leagues: [
-          { name: "All Tunisia Leagues", matches: 11 },
-          { name: "Ligue Professionnelle 1", matches: 7 },
-          { name: "Tunisia Cup", matches: 4 }
-        ]
-      },
-      {
-        name: "Turkey",
-        flag: "\uD83C\uDDF9\uD83C\uDDF7",
-        code: "TUR",
-        count: 19,
-        leagues: [
-          { name: "All Turkey Leagues", matches: 19 },
-          { name: "Super Lig", matches: 11 },
-          { name: "1. Lig", matches: 8 }
-        ]
-      },
-      {
-        name: "Uganda",
-        flag: "\uD83C\uDDFA\uD83C\uDDEC",
-        code: "UGA",
-        count: 16,
-        leagues: [
-          { name: "All Uganda Leagues", matches: 16 },
-          { name: "StarTimes Uganda Premier League", matches: 9 },
-          { name: "Stanbic Uganda Cup", matches: 4 },
-          { name: "FUFA Big League", matches: 3 }
-        ]
-      },
-      {
-        name: "Ukraine",
-        flag: "\uD83C\uDDFA\uD83C\uDDE6",
-        code: "UKR",
-        count: 10,
-        leagues: [
-          { name: "All Ukraine Leagues", matches: 10 },
-          { name: "Ukrainian Premier League", matches: 10 }
-        ]
-      },
-      {
-        name: "United Arab Emirates",
-        flag: "\uD83C\uDDE6\uD83C\uDDEA",
-        code: "ARE",
-        count: 9,
-        leagues: [
-          { name: "All UAE Leagues", matches: 9 },
-          { name: "UAE Pro League", matches: 9 }
-        ]
-      },
-      {
-        name: "Uruguay",
-        flag: "\uD83C\uDDFA\uD83C\uDDFE",
-        code: "URY",
-        count: 1,
-        leagues: [
-          { name: "All Uruguay Leagues", matches: 1 },
-          { name: "Liga AUF Uruguaya", matches: 1 }
-        ]
-      },
-      {
-        name: "USA",
-        flag: "\uD83C\uDDFA\uD83C\uDDF8",
-        code: "USA",
-        count: 10,
-        leagues: [
-          { name: "All USA Leagues", matches: 10 },
-          { name: "Major League Soccer (MLS)", matches: 7 },
-          { name: "USL Championship", matches: 3 }
-        ]
-      },
-      {
-        name: "Uzbekistan",
-        flag: "\uD83C\uDDFA\uD83C\uDDFF",
-        code: "UZB",
-        count: 4,
-        leagues: [
-          { name: "All Uzbekistan Leagues", matches: 4 },
-          { name: "Uzbekistan Super League", matches: 4 }
-        ]
-      },
-      {
-        name: "Venezuela",
-        flag: "\uD83C\uDDFB\uD83C\uDDEA",
-        code: "VEN",
-        count: 2,
-        leagues: [
-          { name: "All Venezuela Leagues", matches: 2 },
-          { name: "Liga FUTVE", matches: 2 }
-        ]
-      },
-      {
-        name: "Vietnam",
-        flag: "\uD83C\uDDFB\uD83C\uDDF3",
-        code: "VNM",
-        count: 5,
-        leagues: [
-          { name: "All Vietnam Leagues", matches: 5 },
-          { name: "V.League 1", matches: 5 }
-        ]
-      },
-      {
-        name: "Wales",
-        flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC77\uDB40\uDC6C\uDB40\uDC73\uDB40\uDC7F",
-        code: "WAL",
-        count: 4,
-        leagues: [
-          { name: "All Wales Leagues", matches: 4 },
-          { name: "Cymru Premier", matches: 4 }
-        ]
-      },
-      {
-        name: "Zambia",
-        flag: "\uD83C\uDDFF\uD83C\uDDF2",
-        code: "ZMB",
-        count: 9,
-        leagues: [
-          { name: "All Zambia Leagues", matches: 9 },
-          { name: "Zambia Super League", matches: 9 }
-        ]
-      },
-      {
-        name: "Zimbabwe",
-        flag: "\uD83C\uDDFF\uD83C\uDDFC",
-        code: "ZWE",
-        count: 7,
-        leagues: [
-          { name: "All Zimbabwe Leagues", matches: 7 },
-          { name: "Zimbabwe Premier Soccer League", matches: 7 }
-        ]
-      }
+      { name: "Afghanistan", flag: "\uD83C\uDDE6\uD83C\uDDEB", code: "AFG", count: 4, leagues: [{ name: "All Afghanistan Leagues", matches: 4 }, { name: "Afghanistan Champions League", matches: 4 }] },
+      { name: "Albania", flag: "\uD83C\uDDE6\uD83C\uDDF1", code: "ALB", count: 6, leagues: [{ name: "All Albania Leagues", matches: 6 }, { name: "Kategoria Superiore", matches: 6 }] },
+      { name: "Algeria", flag: "\uD83C\uDDE9\uD83C\uDDFF", code: "DZA", count: 10, leagues: [{ name: "All Algeria Leagues", matches: 10 }, { name: "Ligue Professionnelle 1", matches: 10 }] },
+      { name: "Andorra", flag: "\uD83C\uDDE6\uD83C\uDDE9", code: "AND", count: 3, leagues: [{ name: "All Andorra Leagues", matches: 3 }, { name: "Primera Divisio", matches: 3 }] },
+      { name: "Angola", flag: "\uD83C\uDDE6\uD83C\uDDF4", code: "AGO", count: 8, leagues: [{ name: "All Angola Leagues", matches: 8 }, { name: "Girabola", matches: 8 }] },
+      { name: "Argentina", flag: "\uD83C\uDDE6\uD83C\uDDF7", code: "ARG", count: 14, leagues: [{ name: "All Argentina Leagues", matches: 14 }, { name: "Liga Profesional", matches: 14 }] },
+      { name: "Armenia", flag: "\uD83C\uDDE6\uD83C\uDDF2", code: "ARM", count: 5, leagues: [{ name: "All Armenia Leagues", matches: 5 }, { name: "Armenian Premier League", matches: 5 }] },
+      { name: "Australia", flag: "\uD83C\uDDE6\uD83C\uDDFA", code: "AUS", count: 9, leagues: [{ name: "All Australia Leagues", matches: 9 }, { name: "A-League Men", matches: 9 }] },
+      { name: "Austria", flag: "\uD83C\uDDE6\uD83C\uDDF9", code: "AUT", count: 8, leagues: [{ name: "All Austria Leagues", matches: 8 }, { name: "Austrian Bundesliga", matches: 8 }] },
+      { name: "Azerbaijan", flag: "\uD83C\uDDE6\uD83C\uDDFF", code: "AZE", count: 6, leagues: [{ name: "All Azerbaijan Leagues", matches: 6 }, { name: "Premyer Liqa", matches: 6 }] },
+      { name: "Bosnia and Herzegovina", flag: "\uD83C\uDDE7\uD83C\uDDE6", code: "BIH", count: 8, leagues: [{ name: "All Bosnia Leagues", matches: 8 }, { name: "Premijer Liga BiH", matches: 8 }] },
+      { name: "Botswana", flag: "\uD83C\uDDE7\uD83C\uDDFC", code: "BWA", count: 7, leagues: [{ name: "All Botswana Leagues", matches: 7 }, { name: "Botswana Premier League", matches: 7 }] },
+      { name: "Brazil", flag: "\uD83C\uDDE7\uD83C\uDDF7", code: "BRA", count: 21, leagues: [{ name: "All Brazil Leagues", matches: 21 }, { name: "Serie A Betano", matches: 11 }, { name: "Serie B", matches: 10 }] },
+      { name: "Bulgaria", flag: "\uD83C\uDDE7\uD83C\uDDEC", code: "BGR", count: 15, leagues: [{ name: "All Bulgaria Leagues", matches: 15 }, { name: "First League", matches: 9 }, { name: "Second League", matches: 6 }] },
+      { name: "Burundi", flag: "\uD83C\uDDE7\uD83C\uDDEE", code: "BDI", count: 14, leagues: [{ name: "All Burundi Leagues", matches: 14 }, { name: "Primus League Burundi", matches: 8 }, { name: "Coupe du President", matches: 4 }, { name: "Ligue B Burundi", matches: 2 }] },
+      { name: "Cambodia", flag: "\uD83C\uDDF0\uD83C\uDDED", code: "KHM", count: 2, leagues: [{ name: "All Cambodia Leagues", matches: 2 }, { name: "Cambodian Premier League", matches: 2 }] },
+      { name: "Chile", flag: "\uD83C\uDDE8\uD83C\uDDF1", code: "CHL", count: 11, leagues: [{ name: "All Chile Leagues", matches: 11 }, { name: "Primera Division", matches: 11 }] },
+      { name: "Chinese Taipei", flag: "\uD83C\uDDF9\uD83C\uDDFC", code: "TPE", count: 4, leagues: [{ name: "All Chinese Taipei Leagues", matches: 4 }, { name: "Taiwan Football Premier League", matches: 4 }] },
+      { name: "Colombia", flag: "\uD83C\uDDE8\uD83C\uDDF4", code: "COL", count: 5, leagues: [{ name: "All Colombia Leagues", matches: 5 }, { name: "Liga BetPlay Dimayor", matches: 5 }] },
+      { name: "Costa Rica", flag: "\uD83C\uDDE8\uD83C\uDDF7", code: "CRI", count: 4, leagues: [{ name: "All Costa Rica Leagues", matches: 4 }, { name: "Primera Division", matches: 4 }] },
+      { name: "Croatia", flag: "\uD83C\uDDED\uD83C\uDDF7", code: "HRV", count: 8, leagues: [{ name: "All Croatia Leagues", matches: 8 }, { name: "HNL", matches: 8 }] },
+      { name: "Czech Republic", flag: "\uD83C\uDDE8\uD83C\uDDFF", code: "CZE", count: 16, leagues: [{ name: "All Czech Republic Leagues", matches: 16 }, { name: "Chance Liga", matches: 9 }, { name: "FNL", matches: 7 }] },
+      { name: "Denmark", flag: "\uD83C\uDDE9\uD83C\uDDF0", code: "DNK", count: 14, leagues: [{ name: "All Denmark Leagues", matches: 14 }, { name: "Superliga", matches: 8 }, { name: "1st Division", matches: 6 }] },
+      { name: "Dominican Republic", flag: "\uD83C\uDDE9\uD83C\uDDF4", code: "DOM", count: 1, leagues: [{ name: "All Dominican Republic Leagues", matches: 1 }, { name: "Liga Dominicana de Futbol", matches: 1 }] },
+      { name: "Ecuador", flag: "\uD83C\uDDEA\uD83C\uDDE8", code: "ECU", count: 4, leagues: [{ name: "All Ecuador Leagues", matches: 4 }, { name: "LigaPro Serie A", matches: 4 }] },
+      { name: "El Salvador", flag: "\uD83C\uDDF8\uD83C\uDDFB", code: "SLV", count: 4, leagues: [{ name: "All El Salvador Leagues", matches: 4 }, { name: "Primera Division", matches: 4 }] },
+      { name: "England", flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F", code: "ENG", count: 38, leagues: [{ name: "All England Leagues", matches: 38 }, { name: "Premier League", matches: 10 }, { name: "EFL Championship", matches: 12 }, { name: "League One & Two", matches: 16 }] },
+      { name: "Ethiopia", flag: "\uD83C\uDDEA\uD83C\uDDF9", code: "ETH", count: 11, leagues: [{ name: "All Ethiopia Leagues", matches: 11 }, { name: "Ethiopian Premier League", matches: 7 }, { name: "Ethio Cup", matches: 4 }] },
+      { name: "Georgia", flag: "\uD83C\uDDEC\uD83C\uDDEA", code: "GEO", count: 1, leagues: [{ name: "All Georgia Leagues", matches: 1 }, { name: "Erovnuli Liga", matches: 1 }] },
+      { name: "Ghana", flag: "\uD83C\uDDEC\uD83C\uDDED", code: "GHA", count: 13, leagues: [{ name: "All Ghana Leagues", matches: 13 }, { name: "Ghana Premier League", matches: 8 }, { name: "FA Cup Ghana", matches: 5 }] },
+      { name: "Hong Kong", flag: "\uD83C\uDDED\uD83C\uDDF0", code: "HKG", count: 8, leagues: [{ name: "All Hong Kong Leagues", matches: 8 }, { name: "Hong Kong Premier League", matches: 8 }] },
+      { name: "Hungary", flag: "\uD83C\uDDED\uD83C\uDDFA", code: "HUN", count: 8, leagues: [{ name: "All Hungary Leagues", matches: 8 }, { name: "NB I", matches: 8 }] },
+      { name: "India", flag: "\uD83C\uDDEE\uD83C\uDDF3", code: "IND", count: 4, leagues: [{ name: "All India Leagues", matches: 4 }, { name: "Indian Super League", matches: 4 }] },
+      { name: "Indonesia", flag: "\uD83C\uDDEE\uD83C\uDDE9", code: "IDN", count: 11, leagues: [{ name: "All Indonesia Leagues", matches: 11 }, { name: "Liga 1 Indonesia", matches: 11 }] },
+      { name: "Iraq", flag: "\uD83C\uDDEE\uD83C\uDDF6", code: "IRQ", count: 6, leagues: [{ name: "All Iraq Leagues", matches: 6 }, { name: "Iraq Stars League", matches: 6 }] },
+      { name: "Ireland", flag: "\uD83C\uDDEE\uD83C\uDDEA", code: "IRL", count: 3, leagues: [{ name: "All Ireland Leagues", matches: 3 }, { name: "League of Ireland Premier", matches: 3 }] },
+      { name: "Jamaica", flag: "\uD83C\uDDEF\uD83C\uDDF2", code: "JAM", count: 1, leagues: [{ name: "All Jamaica Leagues", matches: 1 }, { name: "Jamaica Premier League", matches: 1 }] },
+      { name: "Japan", flag: "\uD83C\uDDEF\uD83C\uDDF5", code: "JPN", count: 28, leagues: [{ name: "All Japan Leagues", matches: 28 }, { name: "J1 League", matches: 16 }, { name: "J2 League", matches: 12 }] },
+      { name: "Jordan", flag: "\uD83C\uDDEF\uD83C\uDDF4", code: "JOR", count: 2, leagues: [{ name: "All Jordan Leagues", matches: 2 }, { name: "Jordan Pro League", matches: 2 }] },
+      { name: "Kenya", flag: "\uD83C\uDDF0\uD83C\uDDEA", code: "KEN", count: 15, leagues: [{ name: "All Kenya Leagues", matches: 15 }, { name: "FKF Premier League", matches: 9 }, { name: "Mozzart Bet Cup", matches: 4 }, { name: "National Super League", matches: 2 }] },
+      { name: "Kosovo", flag: "\uD83C\uDDFD\uD83C\uDDF0", code: "XKX", count: 2, leagues: [{ name: "All Kosovo Leagues", matches: 2 }, { name: "Superliga", matches: 2 }] },
+      { name: "Kuwait", flag: "\uD83C\uDDF0\uD83C\uDDFC", code: "KWT", count: 2, leagues: [{ name: "All Kuwait Leagues", matches: 2 }, { name: "Kuwait Premier League", matches: 2 }] },
+      { name: "Luxembourg", flag: "\uD83C\uDDF1\uD83C\uDDFA", code: "LUX", count: 2, leagues: [{ name: "All Luxembourg Leagues", matches: 2 }, { name: "BGL Ligue", matches: 2 }] },
+      { name: "Malaysia", flag: "\uD83C\uDDF2\uD83C\uDDFE", code: "MYS", count: 1, leagues: [{ name: "All Malaysia Leagues", matches: 1 }, { name: "Malaysia Super League", matches: 1 }] },
+      { name: "Mali", flag: "\uD83C\uDDF2\uD83C\uDDF1", code: "MLI", count: 8, leagues: [{ name: "All Mali Leagues", matches: 8 }, { name: "Ligue 1 Mali", matches: 5 }, { name: "Coupe du Mali", matches: 3 }] },
+      { name: "Malta", flag: "\uD83C\uDDF2\uD83C\uDDF9", code: "MLT", count: 12, leagues: [{ name: "All Malta Leagues", matches: 12 }, { name: "Malta Premier League", matches: 12 }] },
+      { name: "Mexico", flag: "\uD83C\uDDF2\uD83C\uDDFD", code: "MEX", count: 13, leagues: [{ name: "All Mexico Leagues", matches: 13 }, { name: "Liga MX", matches: 9 }, { name: "Liga de Expansion MX", matches: 4 }] },
+      { name: "Morocco", flag: "\uD83C\uDDF2\uD83C\uDDE6", code: "MAR", count: 14, leagues: [{ name: "All Morocco Leagues", matches: 14 }, { name: "Botola Pro Inwi", matches: 9 }, { name: "Coupe du Trone", matches: 5 }] },
+      { name: "Netherlands", flag: "\uD83C\uDDF3\uD83C\uDDF1", code: "NLD", count: 28, leagues: [{ name: "All Netherlands Leagues", matches: 28 }, { name: "Eredivisie", matches: 12 }, { name: "Eerste Divisie", matches: 16 }] },
+      { name: "New Zealand", flag: "\uD83C\uDDF3\uD83C\uDDFF", code: "NZL", count: 4, leagues: [{ name: "All New Zealand Leagues", matches: 4 }, { name: "New Zealand National League", matches: 4 }] },
+      { name: "Nigeria", flag: "\uD83C\uDDF3\uD83C\uDDEC", code: "NGA", count: 22, leagues: [{ name: "All Nigeria Leagues", matches: 22 }, { name: "NPFL Nigeria Premier", matches: 12 }, { name: "President Federation Cup", matches: 6 }, { name: "NNL Championship", matches: 4 }] },
+      { name: "Northern Ireland", flag: "\uD83C\uDDEC\uD83C\uDDE7", code: "NIR", count: 11, leagues: [{ name: "All Northern Ireland Leagues", matches: 11 }, { name: "Premiership", matches: 7 }, { name: "Championship", matches: 2 }, { name: "National Conference League Premier", matches: 2 }] },
+      { name: "Norway", flag: "\uD83C\uDDF3\uD83C\uDDF4", code: "NOR", count: 11, leagues: [{ name: "All Norway Leagues", matches: 11 }, { name: "Eliteserien", matches: 11 }] },
+      { name: "Oman", flag: "\uD83C\uDDF4\uD83C\uDDF2", code: "OMN", count: 6, leagues: [{ name: "All Oman Leagues", matches: 6 }, { name: "Oman Professional League", matches: 6 }] },
+      { name: "Panama", flag: "\uD83C\uDDF5\uD83C\uDDE6", code: "PAN", count: 1, leagues: [{ name: "All Panama Leagues", matches: 1 }, { name: "LPF Panama", matches: 1 }] },
+      { name: "Paraguay", flag: "\uD83C\uDDF5\uD83C\uDDFE", code: "PRY", count: 4, leagues: [{ name: "All Paraguay Leagues", matches: 4 }, { name: "Division de Honor, Apertura", matches: 4 }] },
+      { name: "Peru", flag: "\uD83C\uDDF5\uD83C\uDDEA", code: "PER", count: 1, leagues: [{ name: "All Peru Leagues", matches: 1 }, { name: "Liga 1 Peru", matches: 1 }] },
+      { name: "Philippines", flag: "\uD83C\uDDF5\uD83C\uDDED", code: "PHL", count: 2, leagues: [{ name: "All Philippines Leagues", matches: 2 }, { name: "Philippines Football League", matches: 2 }] },
+      { name: "Poland", flag: "\uD83C\uDDF5\uD83C\uDDF1", code: "POL", count: 24, leagues: [{ name: "All Poland Leagues", matches: 24 }, { name: "Ekstraklasa", matches: 10 }, { name: "I Liga", matches: 8 }, { name: "II Liga", matches: 2 }, { name: "III Liga, Group 1", matches: 1 }, { name: "III Liga, Group 3", matches: 1 }, { name: "III Liga, Group 4", matches: 2 }] },
+      { name: "Portugal", flag: "\uD83C\uDDF5\uD83C\uDDF9", code: "PRT", count: 60, leagues: [{ name: "All Portugal Leagues", matches: 60 }, { name: "Liga Portugal", matches: 9 }, { name: "Liga Portugal 2", matches: 8 }, { name: "Liga Portugal 3", matches: 10 }, { name: "Campeonato de Portugal", matches: 24 }, { name: "U19 Championship", matches: 6 }, { name: "U19 Division 2", matches: 3 }] },
+      { name: "Qatar", flag: "\uD83C\uDDF6\uD83C\uDDE6", code: "QAT", count: 3, leagues: [{ name: "All Qatar Leagues", matches: 3 }, { name: "Qatar Stars League", matches: 3 }] },
+      { name: "Republic of Korea", flag: "\uD83C\uDDF0\uD83C\uDDF7", code: "KOR", count: 11, leagues: [{ name: "All Korea Leagues", matches: 11 }, { name: "K League 1", matches: 7 }, { name: "K League 2", matches: 4 }] },
+      { name: "Romania", flag: "\uD83C\uDDF7\uD83C\uDDF4", code: "ROU", count: 34, leagues: [{ name: "All Romania Leagues", matches: 34 }, { name: "Liga I", matches: 21 }, { name: "Liga 2", matches: 2 }, { name: "Romania Cup", matches: 11 }] },
+      { name: "Rwanda", flag: "\uD83C\uDDF7\uD83C\uDDFC", code: "RWA", count: 12, leagues: [{ name: "All Rwanda Leagues", matches: 12 }, { name: "Rwanda Premier League", matches: 7 }, { name: "Peace Cup Rwanda", matches: 3 }, { name: "Second Division Rwanda", matches: 2 }] },
+      { name: "San Marino", flag: "\uD83C\uDDF8\uD83C\uDDF2", code: "SMR", count: 1, leagues: [{ name: "All San Marino Leagues", matches: 1 }, { name: "Campionato Sammarinese", matches: 1 }] },
+      { name: "Saudi Arabia", flag: "\uD83C\uDDF8\uD83C\uDDE6", code: "SAU", count: 13, leagues: [{ name: "All Saudi Arabia Leagues", matches: 13 }, { name: "Saudi Pro League", matches: 8 }, { name: "First Division League", matches: 5 }] },
+      { name: "Scotland", flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC73\uDB40\uDC63\uDB40\uDC74\uDB40\uDC7F", code: "SCO", count: 49, leagues: [{ name: "All Scotland Leagues", matches: 49 }, { name: "Scottish Premiership", matches: 12 }, { name: "Scottish Championship", matches: 10 }, { name: "League One & Two", matches: 27 }] },
+      { name: "Senegal", flag: "\uD83C\uDDF8\uD83C\uDDF3", code: "SEN", count: 10, leagues: [{ name: "All Senegal Leagues", matches: 10 }, { name: "Ligue 1 Senegal", matches: 6 }, { name: "Coupe du Senegal", matches: 4 }] },
+      { name: "Serbia", flag: "\uD83C\uDDF7\uD83C\uDDF8", code: "SRB", count: 9, leagues: [{ name: "All Serbia Leagues", matches: 9 }, { name: "SuperLiga Srbije", matches: 9 }] },
+      { name: "Singapore", flag: "\uD83C\uDDF8\uD83C\uDDEC", code: "SGP", count: 2, leagues: [{ name: "All Singapore Leagues", matches: 2 }, { name: "Singapore Premier League", matches: 2 }] },
+      { name: "Slovenia", flag: "\uD83C\uDDF8\uD83C\uDDEE", code: "SVN", count: 6, leagues: [{ name: "All Slovenia Leagues", matches: 6 }, { name: "PrvaLiga", matches: 6 }] },
+      { name: "South Africa", flag: "\uD83C\uDDFF\uD83C\uDDE6", code: "ZAF", count: 19, leagues: [{ name: "All South Africa Leagues", matches: 19 }, { name: "Betway Premiership SA", matches: 11 }, { name: "Nedbank Cup", matches: 5 }, { name: "Motsepe Foundation Championship", matches: 3 }] },
+      { name: "Sweden", flag: "\uD83C\uDDF8\uD83C\uDDEA", code: "SWE", count: 8, leagues: [{ name: "All Sweden Leagues", matches: 8 }, { name: "Allsvenskan", matches: 8 }] },
+      { name: "Switzerland", flag: "\uD83C\uDDE8\uD83C\uDDED", code: "CHE", count: 8, leagues: [{ name: "All Switzerland Leagues", matches: 8 }, { name: "Super League", matches: 8 }] },
+      { name: "Tanzania", flag: "\uD83C\uDDF9\uD83C\uDDFF", code: "TZA", count: 18, leagues: [{ name: "All Tanzania Leagues", matches: 18 }, { name: "NBC Premier League", matches: 10 }, { name: "CRDB Bank Federation Cup", matches: 5 }, { name: "Championship Tanzania", matches: 3 }] },
+      { name: "Thailand", flag: "\uD83C\uDDF9\uD83C\uDDED", code: "THA", count: 8, leagues: [{ name: "All Thailand Leagues", matches: 8 }, { name: "Thai League 1", matches: 8 }] },
+      { name: "Tunisia", flag: "\uD83C\uDDF9\uD83C\uDDF3", code: "TUN", count: 11, leagues: [{ name: "All Tunisia Leagues", matches: 11 }, { name: "Ligue Professionnelle 1", matches: 7 }, { name: "Tunisia Cup", matches: 4 }] },
+      { name: "Turkey", flag: "\uD83C\uDDF9\uD83C\uDDF7", code: "TUR", count: 19, leagues: [{ name: "All Turkey Leagues", matches: 19 }, { name: "Super Lig", matches: 11 }, { name: "1. Lig", matches: 8 }] },
+      { name: "Uganda", flag: "\uD83C\uDDFA\uD83C\uDDEC", code: "UGA", count: 16, leagues: [{ name: "All Uganda Leagues", matches: 16 }, { name: "StarTimes Uganda Premier League", matches: 9 }, { name: "Stanbic Uganda Cup", matches: 4 }, { name: "FUFA Big League", matches: 3 }] },
+      { name: "Ukraine", flag: "\uD83C\uDDFA\uD83C\uDDE6", code: "UKR", count: 10, leagues: [{ name: "All Ukraine Leagues", matches: 10 }, { name: "Ukrainian Premier League", matches: 10 }] },
+      { name: "United Arab Emirates", flag: "\uD83C\uDDE6\uD83C\uDDEA", code: "ARE", count: 9, leagues: [{ name: "All UAE Leagues", matches: 9 }, { name: "UAE Pro League", matches: 9 }] },
+      { name: "Uruguay", flag: "\uD83C\uDDFA\uD83C\uDDFE", code: "URY", count: 1, leagues: [{ name: "All Uruguay Leagues", matches: 1 }, { name: "Liga AUF Uruguaya", matches: 1 }] },
+      { name: "USA", flag: "\uD83C\uDDFA\uD83C\uDDF8", code: "USA", count: 10, leagues: [{ name: "All USA Leagues", matches: 10 }, { name: "Major League Soccer (MLS)", matches: 7 }, { name: "USL Championship", matches: 3 }] },
+      { name: "Uzbekistan", flag: "\uD83C\uDDFA\uD83C\uDDFF", code: "UZB", count: 4, leagues: [{ name: "All Uzbekistan Leagues", matches: 4 }, { name: "Uzbekistan Super League", matches: 4 }] },
+      { name: "Venezuela", flag: "\uD83C\uDDFB\uD83C\uDDEA", code: "VEN", count: 2, leagues: [{ name: "All Venezuela Leagues", matches: 2 }, { name: "Liga FUTVE", matches: 2 }] },
+      { name: "Vietnam", flag: "\uD83C\uDDFB\uD83C\uDDF3", code: "VNM", count: 5, leagues: [{ name: "All Vietnam Leagues", matches: 5 }, { name: "V.League 1", matches: 5 }] },
+      { name: "Wales", flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC77\uDB40\uDC6C\uDB40\uDC73\uDB40\uDC7F", code: "WAL", count: 4, leagues: [{ name: "All Wales Leagues", matches: 4 }, { name: "Cymru Premier", matches: 4 }] },
+      { name: "Zambia", flag: "\uD83C\uDDFF\uD83C\uDDF2", code: "ZMB", count: 9, leagues: [{ name: "All Zambia Leagues", matches: 9 }, { name: "Zambia Super League", matches: 9 }] },
+      { name: "Zimbabwe", flag: "\uD83C\uDDFF\uD83C\uDDFC", code: "ZWE", count: 7, leagues: [{ name: "All Zimbabwe Leagues", matches: 7 }, { name: "Zimbabwe Premier Soccer League", matches: 7 }] }
     ].sort((a, b) => a.name.localeCompare(b.name));
 
     // =========================================================================
@@ -1561,246 +748,21 @@
           }
         }
       },
-      {
-        id: "m-bdi-primus-1",
-        sport: "Football",
-        country: "Burundi",
-        league: "Primus League Burundi",
-        home: "Aigle Noir Makamba",
-        away: "Vital'O FC",
-        hour: 15,
-        min: 30,
-        dayShift: 0,
-        minuteMark: 52,
-        liveScore: "2 - 1",
-        odds: { home: 2.15, draw: 3.20, away: 3.10 },
-        up1: { home: 1.85, draw: 3.10, away: 2.75 },
-        up2: { home: 2.05, draw: 3.15, away: 2.95 }
-      },
-      {
-        id: "m-tz-nbc-1",
-        sport: "Football",
-        country: "Tanzania",
-        league: "NBC Premier League",
-        home: "Young Africans SC",
-        away: "Simba SC",
-        hour: 16,
-        min: 0,
-        dayShift: 1,
-        minuteMark: 28,
-        liveScore: "1 - 0",
-        odds: { home: 2.05, draw: 3.25, away: 3.35 },
-        up1: { home: 1.78, draw: 3.20, away: 2.90 },
-        up2: { home: 1.96, draw: 3.20, away: 3.15 }
-      },
-      {
-        id: "m-pt-liga-1",
-        sport: "Football",
-        country: "Portugal",
-        league: "Liga Portugal",
-        home: "Sporting CP",
-        away: "FC Porto",
-        hour: 20,
-        min: 30,
-        dayShift: 2,
-        minuteMark: 19,
-        liveScore: "0 - 0",
-        odds: { home: 2.24, draw: 3.40, away: 3.05 },
-        up1: { home: 1.92, draw: 3.35, away: 2.68 },
-        up2: { home: 2.12, draw: 3.35, away: 2.88 }
-      },
-      {
-        id: "m-pt-liga2-1",
-        sport: "Football",
-        country: "Portugal",
-        league: "Liga Portugal 2",
-        home: "CD Mafra",
-        away: "Maritimo",
-        hour: 18,
-        min: 0,
-        dayShift: 3,
-        minuteMark: 71,
-        liveScore: "1 - 1",
-        odds: { home: 2.60, draw: 3.10, away: 2.65 },
-        up1: { home: 2.25, draw: 3.05, away: 2.35 },
-        up2: { home: 2.48, draw: 3.05, away: 2.52 }
-      },
-      {
-        id: "m-pt-liga3-1",
-        sport: "Football",
-        country: "Portugal",
-        league: "Liga Portugal 3",
-        home: "Academica OAF",
-        away: "SC Covilha",
-        hour: 16,
-        min: 30,
-        dayShift: 4,
-        minuteMark: 41,
-        liveScore: "0 - 1",
-        odds: { home: 2.35, draw: 3.15, away: 2.90 },
-        up1: { home: 2.05, draw: 3.10, away: 2.55 },
-        up2: { home: 2.22, draw: 3.10, away: 2.75 }
-      },
-      {
-        id: "m-ug-upl-1",
-        sport: "Football",
-        country: "Uganda",
-        league: "StarTimes Uganda Premier League",
-        home: "KCCA FC",
-        away: "Vipers SC",
-        hour: 16,
-        min: 0,
-        dayShift: 5,
-        minuteMark: 67,
-        liveScore: "1 - 1",
-        odds: { home: 2.45, draw: 3.05, away: 2.80 },
-        up1: { home: 2.10, draw: 3.00, away: 2.45 },
-        up2: { home: 2.30, draw: 3.00, away: 2.65 }
-      },
-      {
-        id: "m-ke-fkf-1",
-        sport: "Football",
-        country: "Kenya",
-        league: "FKF Premier League",
-        home: "Gor Mahia FC",
-        away: "AFC Leopards",
-        hour: 15,
-        min: 0,
-        dayShift: 7,
-        minuteMark: 77,
-        liveScore: "2 - 2",
-        odds: { home: 2.18, draw: 3.18, away: 3.15 },
-        up1: { home: 1.90, draw: 3.15, away: 2.78 },
-        up2: { home: 2.05, draw: 3.15, away: 2.98 }
-      },
-      {
-        id: "m-ng-npfl-1",
-        sport: "Football",
-        country: "Nigeria",
-        league: "NPFL Nigeria Premier",
-        home: "Enyimba FC",
-        away: "Rangers International",
-        hour: 17,
-        min: 0,
-        dayShift: 9,
-        minuteMark: 33,
-        liveScore: "1 - 0",
-        odds: { home: 1.95, draw: 3.10, away: 3.80 },
-        up1: { home: 1.72, draw: 3.05, away: 3.30 },
-        up2: { home: 1.86, draw: 3.05, away: 3.55 }
-      },
-      {
-        id: "m-za-prem-1",
-        sport: "Football",
-        country: "South Africa",
-        league: "Betway Premiership SA",
-        home: "Mamelodi Sundowns",
-        away: "Orlando Pirates",
-        hour: 19,
-        min: 30,
-        dayShift: 14,
-        minuteMark: 15,
-        liveScore: "0 - 0",
-        odds: { home: 1.88, draw: 3.30, away: 3.95 },
-        up1: { home: 1.65, draw: 3.25, away: 3.45 },
-        up2: { home: 1.78, draw: 3.25, away: 3.70 }
-      },
-      {
-        id: "m-efoot-1",
-        sport: "eFootball",
-        country: "International",
-        league: "eAdriatic League",
-        home: "Bayern Munich (Kai)",
-        away: "Paris Saint Germain (Haidan)",
-        hour: 17,
-        min: 30,
-        dayShift: 0,
-        minuteMark: 61,
-        liveScore: "2 - 1",
-        odds: { home: 2.35, draw: 4.40, away: 2.01 },
-        up1: { home: 2.05, draw: 4.10, away: 1.78 },
-        up2: { home: 2.24, draw: 4.25, away: 1.90 }
-      },
-      {
-        id: "m-efoot-2",
-        sport: "eFootball",
-        country: "International",
-        league: "GT Leagues",
-        home: "RB Leipzig (Kenzo)",
-        away: "Atletico Madrid (Leo)",
-        hour: 18,
-        min: 15,
-        dayShift: 1,
-        minuteMark: 49,
-        liveScore: "1 - 1",
-        odds: { home: 2.20, draw: 4.70, away: 2.07 },
-        up1: { home: 1.92, draw: 4.30, away: 1.84 },
-        up2: { home: 2.10, draw: 4.50, away: 1.96 }
-      },
-      {
-        id: "m-bask-1",
-        sport: "Basketball",
-        country: "Finland",
-        league: "Korisliiga, Women",
-        home: "BC Nokia Women",
-        away: "Kouvottaret Women",
-        hour: 18,
-        min: 0,
-        dayShift: 0,
-        minuteMark: 26,
-        liveScore: "42 - 39",
-        odds: { home: 1.94, draw: 12.0, away: 1.71 },
-        up1: { home: 1.82, draw: 11.5, away: 1.62 },
-        up2: { home: 1.76, draw: 11.0, away: 1.58 }
-      },
-      {
-        id: "m-bask-2",
-        sport: "Basketball",
-        country: "Slovakia",
-        league: "Extraliga, Women",
-        home: "Young Angels Kosice Women",
-        away: "SBK Samorin Women",
-        hour: 17,
-        min: 30,
-        dayShift: 2,
-        minuteMark: 31,
-        liveScore: "51 - 44",
-        odds: { home: 1.48, draw: 14.0, away: 2.55 },
-        up1: { home: 1.40, draw: 13.0, away: 2.35 },
-        up2: { home: 1.35, draw: 12.5, away: 2.20 }
-      },
-      {
-        id: "m-ten-1",
-        sport: "Tennis",
-        country: "International",
-        league: "Davis Cup",
-        home: "Patten H / Skupski N",
-        away: "Granollers M / Martinez P",
-        hour: 17,
-        min: 45,
-        dayShift: 0,
-        minuteMark: 38,
-        liveScore: "1 - 0 (Sets)",
-        odds: { home: 1.43, draw: 9.0, away: 2.65 },
-        up1: { home: 1.38, draw: 8.5, away: 2.45 },
-        up2: { home: 1.34, draw: 8.0, away: 2.30 }
-      },
-      {
-        id: "m-ten-2",
-        sport: "Tennis",
-        country: "Argentina",
-        league: "WTA 125 Buenos Aires",
-        home: "Maristany Zuleta de Reales, G.",
-        away: "Lepchenko, Varvara",
-        hour: 18,
-        min: 0,
-        dayShift: 1,
-        minuteMark: 14,
-        liveScore: "0 - 1 (Sets)",
-        odds: { home: 1.23, draw: 10.0, away: 3.85 },
-        up1: { home: 1.20, draw: 9.5, away: 3.55 },
-        up2: { home: 1.18, draw: 9.0, away: 3.30 }
-      }
+      { id: "m-bdi-primus-1", sport: "Football", country: "Burundi", league: "Primus League Burundi", home: "Aigle Noir Makamba", away: "Vital'O FC", hour: 15, min: 30, dayShift: 0, minuteMark: 52, liveScore: "2 - 1", odds: { home: 2.15, draw: 3.20, away: 3.10 }, up1: { home: 1.85, draw: 3.10, away: 2.75 }, up2: { home: 2.05, draw: 3.15, away: 2.95 } },
+      { id: "m-tz-nbc-1", sport: "Football", country: "Tanzania", league: "NBC Premier League", home: "Young Africans SC", away: "Simba SC", hour: 16, min: 0, dayShift: 1, minuteMark: 28, liveScore: "1 - 0", odds: { home: 2.05, draw: 3.25, away: 3.35 }, up1: { home: 1.78, draw: 3.20, away: 2.90 }, up2: { home: 1.96, draw: 3.20, away: 3.15 } },
+      { id: "m-pt-liga-1", sport: "Football", country: "Portugal", league: "Liga Portugal", home: "Sporting CP", away: "FC Porto", hour: 20, min: 30, dayShift: 2, minuteMark: 19, liveScore: "0 - 0", odds: { home: 2.24, draw: 3.40, away: 3.05 }, up1: { home: 1.92, draw: 3.35, away: 2.68 }, up2: { home: 2.12, draw: 3.35, away: 2.88 } },
+      { id: "m-pt-liga2-1", sport: "Football", country: "Portugal", league: "Liga Portugal 2", home: "CD Mafra", away: "Maritimo", hour: 18, min: 0, dayShift: 3, minuteMark: 71, liveScore: "1 - 1", odds: { home: 2.60, draw: 3.10, away: 2.65 }, up1: { home: 2.25, draw: 3.05, away: 2.35 }, up2: { home: 2.48, draw: 3.05, away: 2.52 } },
+      { id: "m-pt-liga3-1", sport: "Football", country: "Portugal", league: "Liga Portugal 3", home: "Academica OAF", away: "SC Covilha", hour: 16, min: 30, dayShift: 4, minuteMark: 41, liveScore: "0 - 1", odds: { home: 2.35, draw: 3.15, away: 2.90 }, up1: { home: 2.05, draw: 3.10, away: 2.55 }, up2: { home: 2.22, draw: 3.10, away: 2.75 } },
+      { id: "m-ug-upl-1", sport: "Football", country: "Uganda", league: "StarTimes Uganda Premier League", home: "KCCA FC", away: "Vipers SC", hour: 16, min: 0, dayShift: 5, minuteMark: 67, liveScore: "1 - 1", odds: { home: 2.45, draw: 3.05, away: 2.80 }, up1: { home: 2.10, draw: 3.00, away: 2.45 }, up2: { home: 2.30, draw: 3.00, away: 2.65 } },
+      { id: "m-ke-fkf-1", sport: "Football", country: "Kenya", league: "FKF Premier League", home: "Gor Mahia FC", away: "AFC Leopards", hour: 15, min: 0, dayShift: 7, minuteMark: 77, liveScore: "2 - 2", odds: { home: 2.18, draw: 3.18, away: 3.15 }, up1: { home: 1.90, draw: 3.15, away: 2.78 }, up2: { home: 2.05, draw: 3.15, away: 2.98 } },
+      { id: "m-ng-npfl-1", sport: "Football", country: "Nigeria", league: "NPFL Nigeria Premier", home: "Enyimba FC", away: "Rangers International", hour: 17, min: 0, dayShift: 9, minuteMark: 33, liveScore: "1 - 0", odds: { home: 1.95, draw: 3.10, away: 3.80 }, up1: { home: 1.72, draw: 3.05, away: 3.30 }, up2: { home: 1.86, draw: 3.05, away: 3.55 } },
+      { id: "m-za-prem-1", sport: "Football", country: "South Africa", league: "Betway Premiership SA", home: "Mamelodi Sundowns", away: "Orlando Pirates", hour: 19, min: 30, dayShift: 14, minuteMark: 15, liveScore: "0 - 0", odds: { home: 1.88, draw: 3.30, away: 3.95 }, up1: { home: 1.65, draw: 3.25, away: 3.45 }, up2: { home: 1.78, draw: 3.25, away: 3.70 } },
+      { id: "m-efoot-1", sport: "eFootball", country: "International", league: "eAdriatic League", home: "Bayern Munich (Kai)", away: "Paris Saint Germain (Haidan)", hour: 17, min: 30, dayShift: 0, minuteMark: 61, liveScore: "2 - 1", odds: { home: 2.35, draw: 4.40, away: 2.01 }, up1: { home: 2.05, draw: 4.10, away: 1.78 }, up2: { home: 2.24, draw: 4.25, away: 1.90 } },
+      { id: "m-efoot-2", sport: "eFootball", country: "International", league: "GT Leagues", home: "RB Leipzig (Kenzo)", away: "Atletico Madrid (Leo)", hour: 18, min: 15, dayShift: 1, minuteMark: 49, liveScore: "1 - 1", odds: { home: 2.20, draw: 4.70, away: 2.07 }, up1: { home: 1.92, draw: 4.30, away: 1.84 }, up2: { home: 2.10, draw: 4.50, away: 1.96 } },
+      { id: "m-bask-1", sport: "Basketball", country: "Finland", league: "Korisliiga, Women", home: "BC Nokia Women", away: "Kouvottaret Women", hour: 18, min: 0, dayShift: 0, minuteMark: 26, liveScore: "42 - 39", odds: { home: 1.94, draw: 12.0, away: 1.71 }, up1: { home: 1.82, draw: 11.5, away: 1.62 }, up2: { home: 1.76, draw: 11.0, away: 1.58 } },
+      { id: "m-bask-2", sport: "Basketball", country: "Slovakia", league: "Extraliga, Women", home: "Young Angels Kosice Women", away: "SBK Samorin Women", hour: 17, min: 30, dayShift: 2, minuteMark: 31, liveScore: "51 - 44", odds: { home: 1.48, draw: 14.0, away: 2.55 }, up1: { home: 1.40, draw: 13.0, away: 2.35 }, up2: { home: 1.35, draw: 12.5, away: 2.20 } },
+      { id: "m-ten-1", sport: "Tennis", country: "International", league: "Davis Cup", home: "Patten H / Skupski N", away: "Granollers M / Martinez P", hour: 17, min: 45, dayShift: 0, minuteMark: 38, liveScore: "1 - 0 (Sets)", odds: { home: 1.43, draw: 9.0, away: 2.65 }, up1: { home: 1.38, draw: 8.5, away: 2.45 }, up2: { home: 1.34, draw: 8.0, away: 2.30 } },
+      { id: "m-ten-2", sport: "Tennis", country: "Argentina", league: "WTA 125 Buenos Aires", home: "Maristany Zuleta de Reales, G.", away: "Lepchenko, Varvara", hour: 18, min: 0, dayShift: 1, minuteMark: 14, liveScore: "0 - 1 (Sets)", odds: { home: 1.23, draw: 10.0, away: 3.85 }, up1: { home: 1.20, draw: 9.5, away: 3.55 }, up2: { home: 1.18, draw: 9.0, away: 3.30 } }
     ];
 
     const WINPI_CASINO_GAMES = [
@@ -1837,7 +799,109 @@
     ];
 
     // =========================================================================
-    // 4. AUTHENTICATION & WALLET HELPERS (0.00 PI INITIAL BALANCE)
+    // 4. BRANCH NAVIGATION, RETOUR & CONTEXT BANNER HELPERS
+    // =========================================================================
+    function goHomePage() {
+      WINPI_STATE.branchHistory = [];
+      WINPI_STATE.topSection = "home";
+      WINPI_STATE.selectedSport = "ALL";
+      WINPI_STATE.selectedCountry = null;
+      WINPI_STATE.selectedLeague = null;
+      WINPI_STATE.branchMeta = {
+        title: "Home",
+        subtitle: "WINPI Main Overview",
+        detail: "All sports, Pioneer leagues, and Pi utility features."
+      };
+      syncTopNavHighlight("home");
+      renderCurrentSection();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function openSectionBranch(sec, title, subtitle, detail) {
+      if (WINPI_STATE.topSection !== sec) {
+        WINPI_STATE.branchHistory.push({
+          section: WINPI_STATE.topSection,
+          meta: { ...WINPI_STATE.branchMeta }
+        });
+      }
+      WINPI_STATE.topSection = sec;
+      if (sec === "live") {
+        WINPI_STATE.selectedCalendarDayIndex = 0;
+      } else if (sec === "upcoming" && WINPI_STATE.selectedCalendarDayIndex === 0) {
+        WINPI_STATE.selectedCalendarDayIndex = 1;
+      }
+      WINPI_STATE.branchMeta = {
+        title: title || sec.toUpperCase(),
+        subtitle: subtitle || ("Inside " + (title || sec)),
+        detail: detail || getBranchContextDetail(sec)
+      };
+      syncTopNavHighlight(sec);
+      renderCurrentSection();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function goBackBranch() {
+      if (WINPI_STATE.branchHistory.length > 0) {
+        const prev = WINPI_STATE.branchHistory.pop();
+        WINPI_STATE.topSection = prev.section;
+        WINPI_STATE.branchMeta = prev.meta;
+        syncTopNavHighlight(prev.section);
+        renderCurrentSection();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        goHomePage();
+      }
+    }
+
+    function getBranchContextDetail(sec) {
+      const sportTxt = WINPI_STATE.selectedSport === "ALL" ? "All Sports" : WINPI_STATE.selectedSport;
+      const countryTxt = WINPI_STATE.selectedCountry ? WINPI_STATE.selectedCountry : "All Pioneer Countries";
+      const leagueTxt = WINPI_STATE.selectedLeague ? WINPI_STATE.selectedLeague : "All Competitions";
+      if (sec === "countries") {
+        return "Global Pioneer Countries (" + PIONEER_COUNTRIES.length + ") \u2022 Tap any country to inspect its leagues.";
+      }
+      if (sec === "account") {
+        return "Pioneer @" + WINPI_STATE.username + " \u2022 Balance: " + formatPi(WINPI_STATE.balancePi) + " \u2022 Logout available below.";
+      }
+      if (sec === "ads") {
+        return "Pi Ad Network Permissions & Checklist \u2022 Status: " + (WINPI_STATE.adsSettings.enabled ? "Enabled" : "Paused");
+      }
+      if (sec === "casino") {
+        return "Category: " + WINPI_STATE.casinoCategory + " \u2022 Pi-only arcade rounds.";
+      }
+      return sportTxt + " \u2022 " + countryTxt + " \u2022 " + leagueTxt;
+    }
+
+    function syncTopNavHighlight(sec) {
+      document.querySelectorAll(".top-nav-btn").forEach(btn => {
+        const id = btn.id.replace("nav-", "");
+        if (id === sec) {
+          btn.className = "top-nav-btn px-3 py-1.5 rounded-lg bg-amber-400 text-[#180b30] font-black whitespace-nowrap cursor-pointer";
+        } else {
+          btn.className = "top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 font-bold whitespace-nowrap cursor-pointer";
+        }
+      });
+    }
+
+    function renderRetourAndBranchBar() {
+      const meta = WINPI_STATE.branchMeta;
+      const detail = getBranchContextDetail(WINPI_STATE.topSection);
+      return `
+        <div class="bg-[#1b0e36] border border-purple-400/30 rounded-xl p-3 flex items-start justify-between gap-3 shadow">
+          <button id="btn-retour-branch" type="button" onclick="goBackBranch()"
+            class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#180b30] text-xs font-black shrink-0 cursor-pointer">
+            &larr; Retour
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="text-xs font-black text-amber-300 truncate">${escapeHtml(meta.title)} &bull; <span class="text-white">${escapeHtml(meta.subtitle)}</span></div>
+            <div class="text-[11px] text-purple-200 truncate mt-0.5">${escapeHtml(detail)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. AUTHENTICATION & WALLET HELPERS (0.00 PI INITIAL BALANCE)
     // =========================================================================
     function populateCountrySelect() {
       const sel = document.getElementById("pioneer-country-select");
@@ -1920,7 +984,7 @@
       document.getElementById("bottom-nav").classList.remove("hidden");
 
       updateWalletDisplays();
-      switchTopSection("home");
+      goHomePage();
     }
 
     function formatPi(num) {
@@ -2047,30 +1111,11 @@
     }
 
     // =========================================================================
-    // 5. NAVIGATION CONTROLS (MATCH DATES SHOWN DIRECTLY ON FIXTURES)
+    // 6. MATCH FILTERING, BETSLIP ACTIONS & MATCH ANALYTICS RENDERING
     // =========================================================================
     function selectCalendarDay(idx) {
       WINPI_STATE.selectedCalendarDayIndex = idx;
       renderCurrentSection();
-    }
-
-    function switchTopSection(sec) {
-      WINPI_STATE.topSection = sec;
-      if (sec === "live") {
-        WINPI_STATE.selectedCalendarDayIndex = 0;
-      } else if (sec === "upcoming" && WINPI_STATE.selectedCalendarDayIndex === 0) {
-        WINPI_STATE.selectedCalendarDayIndex = 1;
-      }
-      document.querySelectorAll(".top-nav-btn").forEach(btn => {
-        const id = btn.id.replace("nav-", "");
-        if (id === sec) {
-          btn.className = "top-nav-btn px-3 py-1.5 rounded-lg bg-amber-400 text-[#180b30] font-black whitespace-nowrap cursor-pointer";
-        } else {
-          btn.className = "top-nav-btn px-3 py-1.5 rounded-lg text-purple-100 hover:bg-white/10 font-bold whitespace-nowrap cursor-pointer";
-        }
-      });
-      renderCurrentSection();
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function resetAllFilters() {
@@ -2078,12 +1123,9 @@
       WINPI_STATE.selectedCountry = null;
       WINPI_STATE.selectedLeague = null;
       WINPI_STATE.selectedCalendarDayIndex = 1;
-      switchTopSection("home");
+      openSectionBranch("home", "Home", "WINPI Main Overview", "All filters cleared.");
     }
 
-    // =========================================================================
-    // 6. MATCH FILTERING, BETSLIP ACTIONS & MATCH ANALYTICS RENDERING
-    // =========================================================================
     function getFilteredMatches() {
       const sportTarget = WINPI_STATE.selectedSport;
       return WINPI_MATCHES.filter(m => {
@@ -2188,13 +1230,13 @@
       if (WINPI_STATE.selectedCalendarDayIndex === 0) {
         WINPI_STATE.selectedCalendarDayIndex = 1;
       }
-      switchTopSection("upcoming");
+      openSectionBranch("upcoming", "Upcoming", "Scheduled Fixtures by Match Date");
     }
 
     function handleSlipMatchesLive() {
       closeBetslipModal();
       WINPI_STATE.selectedCalendarDayIndex = 0;
-      switchTopSection("live");
+      openSectionBranch("live", "Live", "Live In-Play Matches");
     }
 
     function handleReuseSelections() {
@@ -2357,7 +1399,7 @@
     }
 
     // =========================================================================
-    // 7. SECTION RENDERERS (NO CLOCK OR PIONEER BANNER ON HOME PAGE)
+    // 7. SECTION RENDERERS
     // =========================================================================
     function renderCurrentSection() {
       const main = document.getElementById("main-content");
@@ -2365,21 +1407,28 @@
       updateWalletDisplays();
 
       const sec = WINPI_STATE.topSection;
+      const topBar = sec === "home" ? "" : renderRetourAndBranchBar();
+
+      let bodyHtml = "";
       if (sec === "countries") {
-        main.innerHTML = renderCountriesAndLeaguesSection();
+        bodyHtml = renderCountriesAndLeaguesSection();
       } else if (sec === "casino") {
-        main.innerHTML = renderCasinoSection();
+        bodyHtml = renderCasinoSection();
       } else if (sec === "popular") {
-        main.innerHTML = renderPopularAndAnalyticsSection();
+        bodyHtml = renderPopularAndAnalyticsSection();
       } else if (sec === "mybets") {
-        main.innerHTML = renderMyBetsSection();
+        bodyHtml = renderMyBetsSection();
       } else if (sec === "account") {
-        main.innerHTML = renderAccountSection();
+        bodyHtml = renderAccountSection();
       } else if (sec === "virtuals") {
-        main.innerHTML = renderVirtualsSection();
+        bodyHtml = renderVirtualsSection();
+      } else if (sec === "ads") {
+        bodyHtml = renderAdsPermissionsSection();
       } else {
-        main.innerHTML = renderSportsFeedSection(sec);
+        bodyHtml = renderSportsFeedSection(sec);
       }
+
+      main.innerHTML = topBar + bodyHtml;
     }
 
     function renderMatchCard(m) {
@@ -2513,7 +1562,7 @@
 
           ${upcomingDateBar}
 
-          <!-- 1UP / 2UP TOGGLE & COUNTRIES SHORTCUT -->
+          <!-- 1UP / 2UP TOGGLE -->
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-extrabold text-white">Show 1UP &amp; 2UP Markets</div>
@@ -2527,12 +1576,12 @@
             </button>
           </div>
 
-          <!-- SECTION HEADER + BROWSE COUNTRIES BUTTON -->
+          <!-- SECTION HEADER + COUNTRIES (89) SHORTCUT (WITHOUT A-Z) -->
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-black text-white">${escapeHtml(headingTitle)} (${matches.length})</h2>
-            <button type="button" onclick="switchTopSection('countries')"
+            <button id="btn-countries-89" type="button" onclick="openLeaguesCountriesBranch()"
               class="px-3 py-1.5 rounded-lg bg-purple-800 hover:bg-purple-700 text-amber-300 text-xs font-bold cursor-pointer">
-              Countries A–Z (${PIONEER_COUNTRIES.length})
+              Countries (${PIONEER_COUNTRIES.length})
             </button>
           </div>
 
@@ -2553,7 +1602,7 @@
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-white">WINPI Casino &amp; Crash (&pi; Only)</span>
-              <button type="button" onclick="switchTopSection('casino')" class="text-xs font-extrabold text-amber-300 underline cursor-pointer">
+              <button type="button" onclick="openSectionBranch('casino', 'WINPI Casino', 'Exclusives, Slots, Crash & Gameshows')" class="text-xs font-extrabold text-amber-300 underline cursor-pointer">
                 View All (${WINPI_CASINO_GAMES.length})
               </button>
             </div>
@@ -2572,6 +1621,15 @@
       `;
     }
 
+    function openLeaguesCountriesBranch() {
+      openSectionBranch(
+        "countries",
+        "Leagues Countries",
+        "Countries (" + PIONEER_COUNTRIES.length + ")",
+        "All " + PIONEER_COUNTRIES.length + " Pioneer countries & their competitions."
+      );
+    }
+
     function selectSportFilter(sp) {
       WINPI_STATE.selectedSport = sp;
       renderCurrentSection();
@@ -2583,19 +1641,21 @@
     }
 
     // =========================================================================
-    // 8. COUNTRIES & LEAGUES EXPLORER (ALPHABETICAL A-Z WITH COUNTRY FLAGS)
+    // 8. COUNTRIES & LEAGUES EXPLORER (WITH "Countries (89)" INSIDE LEAGUES COUNTRIES)
     // =========================================================================
     function renderCountriesAndLeaguesSection() {
       return `
         <div class="space-y-3">
-          <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-1">
+          <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-1.5">
             <div class="flex items-center justify-between">
-              <h2 class="text-sm font-black text-white">Global Pioneer Countries A–Z (${PIONEER_COUNTRIES.length} Countries)</h2>
+              <h2 class="text-sm font-black text-white">Leagues Countries</h2>
               <span class="text-[11px] font-bold text-amber-300">&pi; Only</span>
             </div>
-            <p class="text-xs text-purple-200">
-              All countries are ordered alphabetically (A–Z) with their flags. Tap any country to expand its competitions.
-            </p>
+            <div class="pt-0.5">
+              <span id="leagues-countries-subcount" class="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#150a29] border border-amber-400/35 text-xs font-extrabold text-amber-300">
+                Countries (${PIONEER_COUNTRIES.length})
+              </span>
+            </div>
           </div>
 
           <div class="space-y-2 winpi-scroll-panel pr-0.5">
@@ -2643,7 +1703,12 @@
       WINPI_STATE.selectedCountry = countryName;
       WINPI_STATE.selectedLeague = leagueName;
       WINPI_STATE.selectedSport = "Football";
-      switchTopSection("sports");
+      openSectionBranch(
+        "sports",
+        "Sports",
+        countryName + " \u2022 " + leagueName,
+        "Filtered fixtures for " + countryName + " (" + leagueName + ")."
+      );
     }
 
     // =========================================================================
@@ -2651,9 +1716,13 @@
     // =========================================================================
     function openMatchAnalytics(matchId) {
       WINPI_STATE.matchAnalyticsId = matchId;
-      WINPI_STATE.topSection = "popular";
-      renderCurrentSection();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      const m = WINPI_MATCHES.find(x => x.id === matchId);
+      openSectionBranch(
+        "popular",
+        "Match Analytics",
+        m ? (m.home + " vs " + m.away) : "Fixture Analytics",
+        m ? (m.country + " \u2022 " + m.league) : "Head-to-head, form, stats & markets."
+      );
     }
 
     function renderPopularAndAnalyticsSection() {
@@ -2813,7 +1882,7 @@
           <!-- MATCH HEADER CARD -->
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2 shadow">
             <div class="flex items-center justify-between text-xs">
-              <button type="button" onclick="switchTopSection('sports')" class="font-bold text-amber-300 cursor-pointer">&lt; Back to Sports</button>
+              <button type="button" onclick="goBackBranch()" class="font-bold text-amber-300 cursor-pointer">&larr; Retour</button>
               <span class="px-2.5 py-1 rounded-full bg-[#150a29] border border-purple-500/30 font-extrabold text-purple-100">${escapeHtml(matchSchedule)}</span>
             </div>
             <div class="font-black text-base text-white">${escapeHtml(baseMatch.home)} vs ${escapeHtml(baseMatch.away)}</div>
@@ -2960,6 +2029,7 @@
 
     function setCasinoCategory(cat) {
       WINPI_STATE.casinoCategory = cat;
+      WINPI_STATE.branchMeta.subtitle = "Category: " + cat;
       renderCurrentSection();
     }
 
@@ -3021,8 +2091,111 @@
     }
 
     // =========================================================================
-    // 11. VIRTUALS, MY PICKS & ACCOUNT SECTIONS
+    // 11. PI ADS PERMISSIONS BOARD, VIRTUALS, MY PICKS & ACCOUNT (WITH LOGOUT)
     // =========================================================================
+    function renderAdsPermissionsSection() {
+      const ads = WINPI_STATE.adsSettings;
+      return `
+        <div class="space-y-3 winpi-scroll-panel pr-0.5">
+          <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-black text-amber-300">Pi Ad Network Permissions &amp; Board</h2>
+                <div class="text-xs text-purple-200">Configure ad permission, format, placement &amp; test triggers</div>
+              </div>
+              <button id="btn-toggle-ads-permission" type="button" onclick="toggleAdsPermission()"
+                class="px-3 py-1.5 rounded-full text-xs font-black cursor-pointer ${
+                  ads.enabled ? "bg-amber-400 text-[#180b30]" : "bg-[#150a29] text-purple-200 border border-purple-500/30"
+                }">
+                ${ads.enabled ? "ALLOWED (ON)" : "PAUSED (OFF)"}
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5 text-xs pt-1 border-t border-purple-500/20">
+              <div>
+                <label class="block font-bold text-purple-200 mb-1">Ad Format</label>
+                <select id="ads-format-select" onchange="updateAdsConfig()"
+                  class="w-full px-3 py-2 rounded-xl bg-[#140929] border border-purple-400/30 text-white font-bold">
+                  <option value="rewarded" ${ads.adType === "rewarded" ? "selected" : ""}>Rewarded Ad (&pi; Bonus)</option>
+                  <option value="interstitial" ${ads.adType === "interstitial" ? "selected" : ""}>Interstitial Ad (Between Screens)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-purple-200 mb-1">Placement Slot</label>
+                <select id="ads-placement-select" onchange="updateAdsConfig()"
+                  class="w-full px-3 py-2 rounded-xl bg-[#140929] border border-purple-400/30 text-white font-bold">
+                  <option value="match_analytics_banner" ${ads.placement === "match_analytics_banner" ? "selected" : ""}>Match Analytics Slot</option>
+                  <option value="casino_lobby_slot" ${ads.placement === "casino_lobby_slot" ? "selected" : ""}>WINPI Casino Slot</option>
+                  <option value="betslip_footer_slot" ${ads.placement === "betslip_footer_slot" ? "selected" : ""}>Betslip Footer Slot</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-bold text-purple-200 mb-1">Rewarded Ad Bonus (&pi;)</label>
+                <input id="ads-reward-input" type="number" step="0.05" min="0" value="${ads.rewardPi}" onchange="updateAdsConfig()"
+                  class="w-full px-3 py-2 rounded-xl bg-[#140929] border border-purple-400/30 text-white font-extrabold" />
+              </div>
+            </div>
+
+            <div id="ads-status-banner" class="p-3 rounded-xl bg-[#150a29] border border-amber-400/30 text-xs text-amber-200 font-semibold">
+              ${escapeHtml(ads.lastAdMessage)}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" onclick="triggerPiAdPreview('interstitial')"
+                class="py-2.5 rounded-xl bg-purple-800 hover:bg-purple-700 text-white font-black text-xs cursor-pointer">
+                Test Interstitial Ad
+              </button>
+              <button type="button" onclick="triggerPiAdPreview('rewarded')"
+                class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#180b30] font-black text-xs cursor-pointer">
+                Test Rewarded Ad (+${Number(ads.rewardPi).toFixed(2)} &pi;)
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleAdsPermission() {
+      WINPI_STATE.adsSettings.enabled = !WINPI_STATE.adsSettings.enabled;
+      WINPI_STATE.adsSettings.lastAdMessage = WINPI_STATE.adsSettings.enabled
+        ? "Pi Ad permission granted (ALLOWED) on WINPI."
+        : "Pi Ad permission set to PAUSED on WINPI.";
+      renderCurrentSection();
+    }
+
+    function updateAdsConfig() {
+      const fmt = document.getElementById("ads-format-select");
+      const plc = document.getElementById("ads-placement-select");
+      const rew = document.getElementById("ads-reward-input");
+      if (fmt) WINPI_STATE.adsSettings.adType = fmt.value;
+      if (plc) WINPI_STATE.adsSettings.placement = plc.value;
+      if (rew) WINPI_STATE.adsSettings.rewardPi = Math.max(0, parseFloat(rew.value) || 0);
+      WINPI_STATE.adsSettings.lastAdMessage =
+        "Saved: " + WINPI_STATE.adsSettings.adType.toUpperCase() + " on '" + WINPI_STATE.adsSettings.placement + "' (" + WINPI_STATE.adsSettings.rewardPi.toFixed(2) + " \u03c0).";
+      renderCurrentSection();
+    }
+
+    function triggerPiAdPreview(kind) {
+      if (!WINPI_STATE.adsSettings.enabled) {
+        WINPI_STATE.adsSettings.lastAdMessage = "Ads are currently PAUSED. Toggle ALLOWED (ON) first.";
+        renderCurrentSection();
+        return;
+      }
+      if (kind === "rewarded") {
+        const bonus = Number(WINPI_STATE.adsSettings.rewardPi || 0.10);
+        WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + bonus).toFixed(4));
+        WINPI_STATE.adsSettings.lastAdMessage =
+          "Rewarded Pi Ad completed on '" + WINPI_STATE.adsSettings.placement + "'! +" + formatPi(bonus) + " added.";
+      } else {
+        WINPI_STATE.adsSettings.lastAdMessage =
+          "Interstitial Pi Ad triggered on '" + WINPI_STATE.adsSettings.placement + "'.";
+      }
+      updateWalletDisplays();
+      renderCurrentSection();
+    }
+
     function renderVirtualsSection() {
       const virtualFixtures = [
         { id: "v-1", league: "WINPI Virtual League", home: "Virtual London", away: "Virtual Madrid", h: 16, m: 15, shift: 0, oddH: 2.10, oddD: 3.30, oddA: 3.10 },
@@ -3107,8 +2280,22 @@
               <button type="button" onclick="openDepositModal()" class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#180b30] text-xs font-black cursor-pointer">
                 Deposit Pi (&pi;)
               </button>
-              <button type="button" onclick="signOutToAuthGate()" class="py-2.5 rounded-xl bg-purple-900 hover:bg-purple-800 text-purple-100 text-xs font-bold cursor-pointer">
-                Switch Account / Sign Out
+              <button type="button" onclick="openSectionBranch('ads', 'Pi Ads', 'Pi Ad Network & Checklist')" class="py-2.5 rounded-xl bg-purple-800 hover:bg-purple-700 text-amber-300 text-xs font-black cursor-pointer">
+                Pi Ads Settings
+              </button>
+            </div>
+          </div>
+
+          <!-- DEDICATED LOGOUT BRANCH INSIDE MY ACCOUNT -->
+          <div id="account-logout-branch" class="bg-[#1b0d36] rounded-xl border border-amber-400/35 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-black uppercase text-amber-300">Logout</div>
+                <div class="text-xs text-purple-200">Leave your current Pioneer session and return to Sign / Login with Pi.</div>
+              </div>
+              <button id="btn-account-logout" type="button" onclick="signOutToAuthGate()"
+                class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-black cursor-pointer">
+                Logout
               </button>
             </div>
           </div>
@@ -3118,6 +2305,8 @@
 
     function signOutToAuthGate() {
       WINPI_STATE.authenticated = false;
+      WINPI_STATE.branchHistory = [];
+      WINPI_STATE.topSection = "home";
       document.getElementById("winpi-app").classList.add("hidden");
       document.getElementById("bottom-nav").classList.add("hidden");
       document.getElementById("auth-gate").classList.remove("hidden");
