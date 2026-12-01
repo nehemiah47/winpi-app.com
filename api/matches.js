@@ -1,4 +1,4 @@
-javascript
+
 /**
  * WINPI Sports Feed Endpoint (/api/matches)
  * Reads SPORTS_API_KEY from Vercel Environment Variables when configured,
