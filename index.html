@@ -1794,7 +1794,7 @@
       if (isNaN(val) || val <= 0) return;
 
       if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        // Fallback test credit in browser preview when Pi SDK payment sheet is unavailable
+        // Fallback test credit when outside Pi Browser payment sheet
         WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + val).toFixed(4));
         updateWalletDisplays();
         closeDepositModal();
