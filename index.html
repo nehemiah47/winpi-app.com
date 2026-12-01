@@ -345,7 +345,7 @@
         <!-- 4. POPULAR COUNTRIES INSIDE MENU -->
         <div id="menu-popular-countries-container" class="pt-2 border-t border-purple-500/25 space-y-1.5"></div>
 
-        <!-- 5. OTHER COUNTRIES (A-Z) INSIDE MENU -->
+        <!-- 5. OTHER COUNTRIES INSIDE MENU -->
         <div id="menu-other-countries-container" class="pt-2 border-t border-purple-500/25 space-y-1.5"></div>
       </div>
     </div>
@@ -1384,10 +1384,12 @@
     function updateBottomAndMenuCounts() {
       const active = getSortedActiveMatches(WINPI_MATCHES);
       const liveCount = active.filter(m => m.status === "LIVE").length;
+      const { countryCounts } = computeLiveLeagueAndCountryCounts();
+      const activeCountriesTotal = Object.keys(countryCounts).filter(k => (countryCounts[k] || 0) > 0).length;
       const countriesEl = document.getElementById("bottom-countries-count");
       const matchesEl = document.getElementById("bottom-matches-count");
       const menuLiveEl = document.getElementById("menu-live-count");
-      if (countriesEl) countriesEl.textContent = String(POPULAR_COUNTRIES_LIST.length + OTHER_COUNTRIES_LIST.length);
+      if (countriesEl) countriesEl.textContent = String(activeCountriesTotal);
       if (matchesEl) matchesEl.textContent = String(active.length);
       if (menuLiveEl) menuLiveEl.textContent = String(liveCount);
     }
@@ -1421,130 +1423,129 @@
     }
 
     function closeWithdrawModal() {
-      document.getElementById("withdraw-modal").classList.add("hidden");
-    }
-
-    function executePiWithdraw() {
-      const walletInp = document.getElementById("withdraw-wallet-input");
-      const amtInp = document.getElementById("withdraw-amount-input");
-      const statusEl = document.getElementById("withdraw-status-msg");
-      const dest = ((walletInp && walletInp.value) || "").trim() || ("@" + WINPI_STATE.username);
-      const amt = parseFloat(amtInp ? amtInp.value : "0") || 0;
-
-      if (amt <= 0) {
-        statusEl.textContent = "Enter a valid Pi (\u03c0) amount to withdraw.";
-        return;
-      }
-      if (amt > WINPI_STATE.balancePi) {
-        statusEl.textContent = "Insufficient balance (" + formatPi(WINPI_STATE.balancePi) + ") for withdrawal.";
-        return;
-      }
-
-      WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi - amt).toFixed(4));
-      WINPI_STATE.withdrawals.unshift({
-        id: "WD-" + Math.floor(10000 + Math.random() * 90000),
-        destination: dest,
-        amount: amt,
-        dateStr: formatDateDDMMYYYY(getAnchorDate()),
-        status: "Submitted"
-      });
-      updateWalletDisplays();
-      closeWithdrawModal();
-      renderCurrentSection();
-    }
-
-    async function postBackendPayment(endpoint, payload) {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data.error || ("Server error (" + res.status + ")"));
-      }
-      return data;
-    }
-
-    async function onIncompletePaymentFound(payment) {
-      if (!payment || !payment.identifier) return;
-      try {
-        if (payment.transaction && payment.transaction.txid) {
-          await postBackendPayment("/api/complete", {
-            paymentId: payment.identifier,
-            txid: payment.transaction.txid
-          });
-        } else {
-          await postBackendPayment("/api/approve", {
-            paymentId: payment.identifier
-          });
-        }
-      } catch (err) {
-        console.error("Incomplete Pi payment handling error:", err);
-      }
-    }
-
-    function executePiDeposit() {
+    async function executePiDeposit() {
       const inp = document.getElementById("deposit-amount-input");
       const statusEl = document.getElementById("deposit-status-msg");
       const confirmBtn = document.getElementById("confirm-deposit-btn");
       const val = parseFloat(inp ? inp.value : "0");
-      if (isNaN(val) || val <= 0) return;
+      if (isNaN(val) || val <= 0) {
+        if (statusEl) statusEl.textContent = "Enter a valid Pi (\u03c0) deposit amount.";
+        return;
+      }
 
       if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + val).toFixed(4));
-        updateWalletDisplays();
-        closeDepositModal();
-        renderCurrentSection();
+        if (statusEl) statusEl.textContent = "Open WINPI inside the official Pi Browser to complete a real Pi (\u03c0) deposit.";
         return;
       }
 
       if (confirmBtn) confirmBtn.disabled = true;
-      if (statusEl) statusEl.textContent = "Creating " + WINPI_NETWORK + " payment for " + formatPi(val) + "...";
+      if (statusEl) statusEl.textContent = "Authorizing Pi Wallet permissions (" + WINPI_NETWORK + ")...";
 
-      window.Pi.createPayment({
-        amount: val,
-        memo: "WINPI Balance Deposit (" + val + " Pi)",
-        metadata: { app: "WINPI", handle: WINPI_STATE.username, network: WINPI_NETWORK, purpose: "deposit" }
-      }, {
-        onReadyForServerApproval: async function (paymentId) {
-          if (statusEl) statusEl.textContent = "Approving payment on WINPI server...";
-          try {
-            await postBackendPayment("/api/approve", { paymentId });
-            if (statusEl) statusEl.textContent = "Approved. Confirm transaction in your Pi Wallet...";
-          } catch (err) {
-            if (statusEl) statusEl.textContent = "Approval error: " + err.message;
-            if (confirmBtn) confirmBtn.disabled = false;
+      try {
+        if (typeof window.Pi.authenticate === "function") {
+          const authRes = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
+          if (authRes && authRes.user && authRes.user.username) {
+            WINPI_STATE.username = authRes.user.username;
           }
-        },
-        onReadyForServerCompletion: async function (paymentId, txid) {
-          if (statusEl) statusEl.textContent = "Verifying blockchain transaction...";
-          try {
-            await postBackendPayment("/api/complete", { paymentId, txid });
-            WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + val).toFixed(4));
-            updateWalletDisplays();
-            closeDepositModal();
-            renderCurrentSection();
-          } catch (err) {
-            if (statusEl) statusEl.textContent = "Completion error: " + err.message;
-          } finally {
-            if (confirmBtn) confirmBtn.disabled = false;
-          }
-        },
-        onCancel: function () {
-          if (statusEl) statusEl.textContent = "Pi deposit cancelled.";
-          if (confirmBtn) confirmBtn.disabled = false;
-        },
-        onError: function (error) {
-          if (statusEl) statusEl.textContent = "Pi payment error: " + (error && error.message ? error.message : "Failed.");
-          if (confirmBtn) confirmBtn.disabled = false;
         }
-      });
+      } catch (authErr) {
+        if (statusEl) statusEl.textContent = "Pi Wallet permission required: " + (authErr && authErr.message ? authErr.message : "Allow payments scope in Pi Browser.");
+        if (confirmBtn) confirmBtn.disabled = false;
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = "Opening Pi Wallet for " + formatPi(val) + "...";
+
+      try {
+        window.Pi.createPayment({
+          amount: Number(val.toFixed(4)),
+          memo: "WINPI Balance Deposit (" + val + " Pi)",
+          metadata: { app: "WINPI", handle: WINPI_STATE.username, network: WINPI_NETWORK, purpose: "deposit" }
+        }, {
+          onReadyForServerApproval: async function (paymentId) {
+            if (statusEl) statusEl.textContent = "Approving payment on WINPI server...";
+            try {
+              await postBackendPayment("/api/approve", { paymentId });
+              if (statusEl) statusEl.textContent = "Approved. Confirm transaction in your Pi Wallet...";
+            } catch (err) {
+              if (statusEl) statusEl.textContent = "Approval error: " + err.message;
+              if (confirmBtn) confirmBtn.disabled = false;
+            }
+          },
+          onReadyForServerCompletion: async function (paymentId, txid) {
+            if (statusEl) statusEl.textContent = "Verifying Pi blockchain transaction...";
+            try {
+              await postBackendPayment("/api/complete", { paymentId, txid });
+              WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + val).toFixed(4));
+              updateWalletDisplays();
+              closeDepositModal();
+              renderCurrentSection();
+            } catch (err) {
+              if (statusEl) statusEl.textContent = "Completion error: " + err.message;
+            } finally {
+              if (confirmBtn) confirmBtn.disabled = false;
+            }
+          },
+          onCancel: function () {
+            if (statusEl) statusEl.textContent = "Pi deposit cancelled.";
+            if (confirmBtn) confirmBtn.disabled = false;
+          },
+          onError: function (error) {
+            if (statusEl) statusEl.textContent = "Pi payment error: " + (error && error.message ? error.message : "Failed.");
+            if (confirmBtn) confirmBtn.disabled = false;
+          }
+        });
+      } catch (createErr) {
+        if (statusEl) statusEl.textContent = "Pi SDK error: " + (createErr && createErr.message ? createErr.message : "Unable to start payment.");
+        if (confirmBtn) confirmBtn.disabled = false;
+      }
     }
 
     // =========================================================================
-    // 6. SIDE MENU DRAWER RENDERING (LEAGUES, POPULAR COUNTRIES, OTHER A-Z)
+    // 6. SIDE MENU DRAWER RENDERING (ACTIVE LEAGUES & COUNTRIES WITH >0 MATCHES)
     // =========================================================================
+    function getDynamicCountryAndLeagueDirectory() {
+      const active = getSortedActiveMatches(WINPI_MATCHES);
+      const flagLookup = {};
+      [...POPULAR_COUNTRIES_LIST, ...OTHER_COUNTRIES_LIST].forEach(c => {
+        flagLookup[c.name.toLowerCase()] = c.flag;
+      });
+      FEATURED_LEAGUES_LIST.forEach(fl => {
+        if (!flagLookup[fl.country.toLowerCase()]) flagLookup[fl.country.toLowerCase()] = fl.flag;
+      });
+
+      const countryMap = {};
+      const leagueMap = {};
+
+      active.forEach(m => {
+        const cName = m.country || "International";
+        const lName = m.league || "Global League";
+        const cFlag = flagLookup[cName.toLowerCase()] || "\uD83C\uDF10";
+
+        if (!countryMap[cName]) {
+          countryMap[cName] = { name: cName, flag: cFlag, count: 0, leagues: {} };
+        }
+        countryMap[cName].count += 1;
+        countryMap[cName].leagues[lName] = (countryMap[cName].leagues[lName] || 0) + 1;
+
+        const lKey = cName + "::" + lName;
+        if (!leagueMap[lKey]) {
+          leagueMap[lKey] = { name: lName, country: cName, flag: cFlag, count: 0 };
+        }
+        leagueMap[lKey].count += 1;
+      });
+
+      const activeCountries = Object.values(countryMap)
+        .filter(c => c.count > 0)
+        .sort((a, b) => a.name.localeCompare(b.name));
+
+      const activeLeagues = Object.values(leagueMap)
+        .filter(l => l.count > 0)
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+      return { activeCountries, activeLeagues };
+    }
+
     function openSideMenuDrawer() {
       renderSideMenuDrawerContents();
       document.getElementById("side-menu-drawer").classList.remove("hidden");
@@ -1555,36 +1556,37 @@
     }
 
     function renderSideMenuDrawerContents() {
-      const { leagueCounts, countryCounts } = computeLiveLeagueAndCountryCounts();
+      const { activeCountries, activeLeagues } = getDynamicCountryAndLeagueDirectory();
       updateBottomAndMenuCounts();
 
       const leaguesBox = document.getElementById("menu-featured-leagues-container");
       if (leaguesBox) {
         leaguesBox.innerHTML = `
-          <div class="text-[11px] font-black uppercase text-amber-300 mb-1.5">Leagues (${FEATURED_LEAGUES_LIST.length})</div>
-          ${FEATURED_LEAGUES_LIST.map(lg => {
-            const cnt = leagueCounts[lg.name] || 0;
-            return `
-              <button type="button" onclick="closeSideMenuDrawer(); filterByLeague('${escapeHtml(lg.country)}', '${escapeHtml(lg.name)}');"
-                class="w-full py-2 px-2.5 rounded-lg bg-[#150a29] hover:bg-[#2b1554] border border-purple-500/20 flex items-center justify-between text-xs cursor-pointer">
-                <span class="flex items-center gap-2 font-bold text-white truncate">
-                  <span>${lg.flag}</span>
-                  <span class="truncate">${escapeHtml(lg.name)}</span>
-                </span>
-                <span class="font-extrabold text-amber-300 ml-2">${cnt} &gt;</span>
-              </button>
-            `;
-          }).join("")}
+          <div class="text-[11px] font-black uppercase text-amber-300 mb-1.5">Active Leagues (${activeLeagues.length})</div>
+          ${activeLeagues.slice(0, 15).map(lg => `
+            <button type="button" onclick="closeSideMenuDrawer(); filterByLeague('${escapeHtml(lg.country)}', '${escapeHtml(lg.name)}');"
+              class="w-full py-2 px-2.5 rounded-lg bg-[#150a29] hover:bg-[#2b1554] border border-purple-500/20 flex items-center justify-between text-xs cursor-pointer">
+              <span class="flex items-center gap-2 font-bold text-white truncate">
+                <span>${lg.flag}</span>
+                <span class="truncate">${escapeHtml(lg.name)}</span>
+              </span>
+              <span class="font-extrabold text-amber-300 ml-2">${lg.count} &gt;</span>
+            </button>
+          `).join("")}
         `;
       }
 
+      const popularSet = new Set(["England", "France", "Germany", "International", "Italy", "Spain"]);
+      const popCountries = activeCountries.filter(c => popularSet.has(c.name));
+      const otherCountries = activeCountries.filter(c => !popularSet.has(c.name));
+
       const popBox = document.getElementById("menu-popular-countries-container");
       if (popBox) {
-        popBox.innerHTML = `
-          <div class="text-[11px] font-black uppercase text-amber-300 mb-1.5">Popular Countries (${POPULAR_COUNTRIES_LIST.length})</div>
-          ${POPULAR_COUNTRIES_LIST.map(c => {
-            const cnt = countryCounts[c.name] || 0;
+        popBox.innerHTML = popCountries.length === 0 ? "" : `
+          <div class="text-[11px] font-black uppercase text-amber-300 mb-1.5">Popular Countries (${popCountries.length})</div>
+          ${popCountries.map(c => {
             const expanded = !!WINPI_STATE.expandedMenuCountries["pop-" + c.name];
+            const lgNames = Object.keys(c.leagues);
             return `
               <div class="rounded-lg bg-[#150a29] border border-purple-500/20 overflow-hidden">
                 <button type="button" onclick="toggleMenuCountry('pop-${escapeHtml(c.name)}')"
@@ -1593,15 +1595,15 @@
                     <span>${c.flag}</span>
                     <span>${escapeHtml(c.name)}</span>
                   </span>
-                  <span class="font-extrabold text-amber-300">${cnt} ${expanded ? "^" : "v"}</span>
+                  <span class="font-extrabold text-amber-300">${c.count} ${expanded ? "^" : "v"}</span>
                 </button>
                 ${expanded ? `
                   <div class="px-2.5 pb-2 pt-1 bg-[#100721] space-y-1">
-                    ${c.leagues.map(lgName => `
+                    ${lgNames.map(lgName => `
                       <button type="button" onclick="closeSideMenuDrawer(); filterByLeague('${escapeHtml(c.name)}', '${escapeHtml(lgName)}');"
                         class="w-full py-1.5 px-2 rounded bg-[#221242] hover:bg-[#31195e] flex justify-between text-[11px] text-purple-100 cursor-pointer">
                         <span>${escapeHtml(lgName)}</span>
-                        <span class="text-amber-300 font-bold">${leagueCounts[lgName] || 0} &gt;</span>
+                        <span class="text-amber-300 font-bold">${c.leagues[lgName]} &gt;</span>
                       </button>
                     `).join("")}
                   </div>
@@ -1615,10 +1617,10 @@
       const otherBox = document.getElementById("menu-other-countries-container");
       if (otherBox) {
         otherBox.innerHTML = `
-          <div class="text-[11px] font-black uppercase text-amber-300 mb-1.5">Other Countries A–Z (${OTHER_COUNTRIES_LIST.length})</div>
-          ${OTHER_COUNTRIES_LIST.map(c => {
-            const cnt = countryCounts[c.name] || 0;
+          <div class="text-[11px] font-black uppercase text-amber-300 mb-1.5">Other Countries (${otherCountries.length})</div>
+          ${otherCountries.map(c => {
             const expanded = !!WINPI_STATE.expandedMenuCountries["oth-" + c.name];
+            const lgNames = Object.keys(c.leagues);
             return `
               <div class="rounded-lg bg-[#150a29] border border-purple-500/20 overflow-hidden">
                 <button type="button" onclick="toggleMenuCountry('oth-${escapeHtml(c.name)}')"
@@ -1627,15 +1629,15 @@
                     <span>${c.flag}</span>
                     <span>${escapeHtml(c.name)}</span>
                   </span>
-                  <span class="font-extrabold text-amber-300">${cnt} ${expanded ? "^" : "v"}</span>
+                  <span class="font-extrabold text-amber-300">${c.count} ${expanded ? "^" : "v"}</span>
                 </button>
                 ${expanded ? `
                   <div class="px-2.5 pb-2 pt-1 bg-[#100721] space-y-1">
-                    ${c.leagues.map(lgName => `
+                    ${lgNames.map(lgName => `
                       <button type="button" onclick="closeSideMenuDrawer(); filterByLeague('${escapeHtml(c.name)}', '${escapeHtml(lgName)}');"
                         class="w-full py-1.5 px-2 rounded bg-[#221242] hover:bg-[#31195e] flex justify-between text-[11px] text-purple-100 cursor-pointer">
                         <span>${escapeHtml(lgName)}</span>
-                        <span class="text-amber-300 font-bold">${leagueCounts[lgName] || 0} &gt;</span>
+                        <span class="text-amber-300 font-bold">${c.leagues[lgName]} &gt;</span>
                       </button>
                     `).join("")}
                   </div>
@@ -2173,7 +2175,7 @@
             <h2 class="text-sm font-black text-white">${escapeHtml(headingTitle)} (${matches.length})</h2>
             <button type="button" onclick="navigateToSection('leagues', 'Leagues & Countries')"
               class="px-3 py-1.5 rounded-lg bg-purple-800 hover:bg-purple-700 text-amber-300 text-xs font-bold cursor-pointer">
-              Leagues (${POPULAR_COUNTRIES_LIST.length + OTHER_COUNTRIES_LIST.length})
+              Leagues (${getDynamicCountryAndLeagueDirectory().activeCountries.length})
             </button>
           </div>
 
@@ -2248,34 +2250,34 @@
     }
 
     function renderLeaguesSection() {
-      const { leagueCounts, countryCounts } = computeLiveLeagueAndCountryCounts();
-      const allCountries = [...POPULAR_COUNTRIES_LIST, ...OTHER_COUNTRIES_LIST].sort((a, b) => a.name.localeCompare(b.name));
+      const { activeCountries, activeLeagues } = getDynamicCountryAndLeagueDirectory();
 
       return `
         <div class="space-y-3">
-          ${renderSectionBackHeader("Leagues & Countries", "Live match counts per league & country \u2022 " + allCountries.length + " countries")}
+          ${renderSectionBackHeader("Leagues & Countries", "Active competitions with live & upcoming fixtures (" + activeCountries.length + " countries)")}
 
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase text-amber-300">Featured Leagues</div>
-            <div class="divide-y divide-purple-500/15">
-              ${FEATURED_LEAGUES_LIST.map(lg => `
+            <div class="text-xs font-black uppercase text-amber-300">Active Leagues (${activeLeagues.length})</div>
+            <div class="divide-y divide-purple-500/15 max-h-60 overflow-y-auto winpi-drawer-scroll">
+              ${activeLeagues.map(lg => `
                 <button type="button" onclick="filterByLeague('${escapeHtml(lg.country)}', '${escapeHtml(lg.name)}')"
                   class="w-full py-2.5 px-1 flex items-center justify-between text-xs hover:bg-white/5 cursor-pointer">
-                  <span class="flex items-center gap-2.5 font-extrabold text-white">
+                  <span class="flex items-center gap-2.5 font-extrabold text-white truncate">
                     <span class="text-base">${lg.flag}</span>
-                    <span>${escapeHtml(lg.name)}</span>
+                    <span class="truncate">${escapeHtml(lg.name)} <span class="text-[10px] text-purple-300">(${escapeHtml(lg.country)})</span></span>
                   </span>
-                  <span class="font-black text-amber-300">${leagueCounts[lg.name] || 0} &gt;</span>
+                  <span class="font-black text-amber-300 ml-2">${lg.count} &gt;</span>
                 </button>
               `).join("")}
             </div>
           </div>
 
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2">
-            <div class="text-xs font-black uppercase text-amber-300">All Countries A–Z (${allCountries.length})</div>
+            <div class="text-xs font-black uppercase text-amber-300">Active Countries (${activeCountries.length})</div>
             <div class="space-y-1.5 max-h-[55vh] overflow-y-auto winpi-drawer-scroll pr-0.5">
-              ${allCountries.map(c => {
+              ${activeCountries.map(c => {
                 const isOpen = !!WINPI_STATE.expandedCountries[c.name];
+                const lgNames = Object.keys(c.leagues);
                 return `
                   <div class="rounded-lg bg-[#150a29] border border-purple-500/20 overflow-hidden">
                     <button type="button" onclick="toggleCountryExpand('${escapeHtml(c.name)}')"
@@ -2284,15 +2286,15 @@
                         <span class="text-base">${c.flag}</span>
                         <span>${escapeHtml(c.name)}</span>
                       </span>
-                      <span class="font-black text-amber-300">${countryCounts[c.name] || 0} ${isOpen ? "^" : "v"}</span>
+                      <span class="font-black text-amber-300">${c.count} ${isOpen ? "^" : "v"}</span>
                     </button>
                     ${isOpen ? `
                       <div class="px-3 pb-2.5 pt-1 bg-[#100721] space-y-1">
-                        ${c.leagues.map(lgName => `
+                        ${lgNames.map(lgName => `
                           <button type="button" onclick="filterByLeague('${escapeHtml(c.name)}', '${escapeHtml(lgName)}')"
                             class="w-full py-1.5 px-2.5 rounded bg-[#221242] hover:bg-[#31195e] flex justify-between text-[11px] text-purple-100 cursor-pointer">
                             <span>${escapeHtml(lgName)}</span>
-                            <span class="text-amber-300 font-bold">${leagueCounts[lgName] || 0} &gt;</span>
+                            <span class="text-amber-300 font-bold">${c.leagues[lgName]} &gt;</span>
                           </button>
                         `).join("")}
                       </div>
@@ -3035,4 +3037,4 @@
     fetchMatches();
   </script>
 </body>
-</html>
+      </html>
