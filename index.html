@@ -563,7 +563,7 @@
       <div class="p-4 space-y-2.5 text-xs text-purple-100 leading-relaxed max-h-[75vh] overflow-y-auto winpi-drawer-scroll">
         <p><strong>WINPI</strong> delivers live, upcoming, and 14-day sports feeds, league analytics, casino games, and Pi (&pi;) wallet actions for <strong>18+</strong> Pioneers.</p>
         <ul class="list-disc pl-4 space-y-1 text-purple-200">
-          <li><strong>Home &amp; Matches Feed:</strong> Displays active fixtures immediately on Home and updates automatically every 60 seconds while hiding finished (<code>FT</code>) matches.</li>
+          <li><strong>Live API-Sports Feed:</strong> Fetches real-time fixtures from <code>/api/matches</code> on launch, manual refresh, and every 60 seconds while hiding finished (<code>FT</code>) matches.</li>
           <li><strong>Dynamic Leagues &amp; Countries:</strong> League and country counts recalculate automatically from active federation matches.</li>
           <li><strong>Back Navigation:</strong> Every section and modal supports <strong>Back</strong> navigation to return cleanly to where you came from.</li>
         </ul>
@@ -637,13 +637,11 @@
       expandedCountries: {},
       expandedMenuCountries: {},
       feedSyncBatch: 0,
-      lastAutoRefreshLabel: "Synced"
+      lastAutoRefreshLabel: "Synced",
+      liveApiConnected: false,
+      liveApiSource: "winpi-seed"
     };
 
-    /**
-     * Returns the base anchor date used for scheduling matches across
-     * LIVE, TODAY, and upcoming days up to +14 DAYS.
-     */
     function getAnchorDate() {
       const d = new Date();
       if (isNaN(d.getTime()) || d.getFullYear() < 2026) {
@@ -709,6 +707,9 @@
 
     function getMatchScheduleText(matchObj) {
       const dt = new Date(matchObj.date);
+      if (isNaN(dt.getTime())) {
+        return (matchObj.status === "LIVE" ? "LIVE \u2022 " : "") + formatDateDDMMYYYY(getAnchorDate());
+      }
       if (matchObj.status === "LIVE") {
         const half = (matchObj.minuteMark || 34) <= 45 ? "1H" : "2H";
         return "LIVE \u2022 " + half + " " + (matchObj.minuteMark || 34) + "' \u2022 " + formatDateDDMMYYYY(dt);
@@ -865,7 +866,7 @@
     ].sort((a, b) => a.name.localeCompare(b.name));
 
     // =========================================================================
-    // 3. SPORTS, MATCHES, SORT + FILTER + LIVE + AUTO-REFRESH & ANALYTICS
+    // 3. SPORTS, MATCHES, LIVE /api/matches INTEGRATION + AUTO-REFRESH
     // =========================================================================
     const SEED_MATCHES = [
       {
@@ -953,356 +954,40 @@
         btts: { yes: 1.62, no: 2.20 },
         ou25: { over: 1.74, under: 2.08 },
         hcap: { h: 2.40, a: 1.56 }
-      },
-      {
-        id: "m-es-laliga-1",
-        sport: "Football",
-        country: "Spain",
-        league: "LaLiga",
-        home: "Real Madrid",
-        away: "FC Barcelona",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(1, 21, 0),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 2.18, draw: 3.60, away: 3.15 },
-        up1: { home: 1.88, draw: 3.50, away: 2.75 },
-        up2: { home: 2.06, draw: 3.50, away: 2.95 },
-        dc: { x1: 1.34, x12: 1.26, x2: 1.64 },
-        btts: { yes: 1.54, no: 2.38 },
-        ou25: { over: 1.60, under: 2.30 },
-        hcap: { h: 2.75, a: 1.44 }
-      },
-      {
-        id: "m-fr-ligue1-1",
-        sport: "Football",
-        country: "France",
-        league: "Ligue 1",
-        home: "Paris Saint-Germain",
-        away: "Olympique Marseille",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(2, 20, 45),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 1.58, draw: 4.10, away: 5.40 },
-        up1: { home: 1.42, draw: 3.95, away: 4.70 },
-        up2: { home: 1.50, draw: 3.95, away: 5.05 },
-        dc: { x1: 1.15, x12: 1.22, x2: 2.35 },
-        btts: { yes: 1.68, no: 2.10 },
-        ou25: { over: 1.62, under: 2.25 },
-        hcap: { h: 2.02, a: 1.78 }
-      },
-      {
-        id: "m-de-bundes-1",
-        sport: "Football",
-        country: "Germany",
-        league: "Bundesliga",
-        home: "Bayern Munich",
-        away: "Borussia Dortmund",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(3, 18, 30),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 1.64, draw: 4.20, away: 4.85 },
-        up1: { home: 1.46, draw: 4.00, away: 4.25 },
-        up2: { home: 1.55, draw: 4.00, away: 4.55 },
-        dc: { x1: 1.17, x12: 1.20, x2: 2.20 },
-        btts: { yes: 1.48, no: 2.52 },
-        ou25: { over: 1.45, under: 2.68 },
-        hcap: { h: 2.08, a: 1.74 }
-      },
-      {
-        id: "m-uefa-ucl-1",
-        sport: "Football",
-        country: "International",
-        league: "UEFA Champions League",
-        home: "Arsenal FC",
-        away: "Atletico Madrid",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(4, 21, 0),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 1.85, draw: 3.50, away: 4.30 },
-        up1: { home: 1.62, draw: 3.40, away: 3.80 },
-        up2: { home: 1.75, draw: 3.40, away: 4.05 },
-        dc: { x1: 1.21, x12: 1.28, x2: 1.92 },
-        btts: { yes: 1.75, no: 2.00 },
-        ou25: { over: 1.88, under: 1.90 },
-        hcap: { h: 2.38, a: 1.56 }
-      },
-      {
-        id: "m-it-coppa-1",
-        sport: "Football",
-        country: "Italy",
-        league: "Coppa Italia",
-        home: "Juventus FC",
-        away: "SSC Napoli",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(5, 20, 45),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 2.28, draw: 3.25, away: 3.20 },
-        up1: { home: 1.98, draw: 3.20, away: 2.82 },
-        up2: { home: 2.15, draw: 3.20, away: 3.00 },
-        dc: { x1: 1.34, x12: 1.32, x2: 1.60 },
-        btts: { yes: 1.84, no: 1.90 },
-        ou25: { over: 2.02, under: 1.78 },
-        hcap: { h: 2.95, a: 1.38 }
-      },
-      {
-        id: "m-es-copa-1",
-        sport: "Football",
-        country: "Spain",
-        league: "Copa del Rey",
-        home: "Atletic Club",
-        away: "Real Sociedad",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(6, 21, 30),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 2.12, draw: 3.20, away: 3.55 },
-        up1: { home: 1.85, draw: 3.15, away: 3.10 },
-        up2: { home: 2.00, draw: 3.15, away: 3.30 },
-        dc: { x1: 1.28, x12: 1.32, x2: 1.68 },
-        btts: { yes: 1.86, no: 1.88 },
-        ou25: { over: 2.05, under: 1.76 },
-        hcap: { h: 2.75, a: 1.44 }
-      },
-      {
-        id: "m-de-pokal-1",
-        sport: "Football",
-        country: "Germany",
-        league: "DFB Pokal",
-        home: "Bayer Leverkusen",
-        away: "VfB Stuttgart",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(7, 20, 45),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 1.95, draw: 3.65, away: 3.60 },
-        up1: { home: 1.70, draw: 3.50, away: 3.15 },
-        up2: { home: 1.84, draw: 3.50, away: 3.38 },
-        dc: { x1: 1.26, x12: 1.26, x2: 1.80 },
-        btts: { yes: 1.56, no: 2.34 },
-        ou25: { over: 1.64, under: 2.22 },
-        hcap: { h: 2.48, a: 1.52 }
-      },
-      {
-        id: "m-uefa-uel-1",
-        sport: "Football",
-        country: "International",
-        league: "UEFA Europa League",
-        home: "AS Roma",
-        away: "FC Porto",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(9, 21, 0),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 2.15, draw: 3.35, away: 3.35 },
-        up1: { home: 1.88, draw: 3.25, away: 2.95 },
-        up2: { home: 2.02, draw: 3.25, away: 3.15 },
-        dc: { x1: 1.30, x12: 1.30, x2: 1.66 },
-        btts: { yes: 1.74, no: 2.02 },
-        ou25: { over: 1.92, under: 1.86 },
-        hcap: { h: 2.78, a: 1.42 }
-      },
-      {
-        id: "m-uefa-uecl-1",
-        sport: "Football",
-        country: "International",
-        league: "UEFA Conference League",
-        home: "ACF Fiorentina",
-        away: "Real Betis",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(11, 21, 0),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 2.25, draw: 3.30, away: 3.15 },
-        up1: { home: 1.96, draw: 3.20, away: 2.78 },
-        up2: { home: 2.12, draw: 3.20, away: 2.98 },
-        dc: { x1: 1.34, x12: 1.30, x2: 1.60 },
-        btts: { yes: 1.72, no: 2.04 },
-        ou25: { over: 1.86, under: 1.92 },
-        hcap: { h: 2.90, a: 1.40 }
-      },
-      {
-        id: "m-bdi-primus-1",
-        sport: "Football",
-        country: "Burundi",
-        league: "Primus League Burundi",
-        home: "Aigle Noir Makamba",
-        away: "Vital'O FC",
-        status: "LIVE",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(0, 15, 30),
-        minuteMark: 52,
-        liveScore: "2 - 1",
-        odds: { home: 2.15, draw: 3.20, away: 3.10 },
-        up1: { home: 1.85, draw: 3.10, away: 2.75 },
-        up2: { home: 2.05, draw: 3.15, away: 2.95 },
-        dc: { x1: 1.32, x12: 1.30, x2: 1.64 },
-        btts: { yes: 1.70, no: 2.08 },
-        ou25: { over: 1.85, under: 1.92 },
-        hcap: { h: 2.70, a: 1.45 }
-      },
-      {
-        id: "m-tz-nbc-1",
-        sport: "Football",
-        country: "Tanzania",
-        league: "NBC Premier League",
-        home: "Young Africans SC",
-        away: "Simba SC",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(1, 16, 0),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 2.05, draw: 3.25, away: 3.35 },
-        up1: { home: 1.78, draw: 3.20, away: 2.90 },
-        up2: { home: 1.96, draw: 3.20, away: 3.15 },
-        dc: { x1: 1.28, x12: 1.30, x2: 1.72 },
-        btts: { yes: 1.76, no: 2.00 },
-        ou25: { over: 1.90, under: 1.88 },
-        hcap: { h: 2.58, a: 1.48 }
-      },
-      {
-        id: "m-efoot-1",
-        sport: "eFootball",
-        country: "International",
-        league: "eAdriatic League",
-        home: "Bayern Munich (Kai)",
-        away: "Paris Saint Germain (Haidan)",
-        status: "LIVE",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(0, 17, 30),
-        minuteMark: 61,
-        liveScore: "2 - 1",
-        odds: { home: 2.35, draw: 4.40, away: 2.01 },
-        up1: { home: 2.05, draw: 4.10, away: 1.78 },
-        up2: { home: 2.24, draw: 4.25, away: 1.90 },
-        dc: { x1: 1.48, x12: 1.18, x2: 1.42 },
-        btts: { yes: 1.38, no: 2.85 },
-        ou25: { over: 1.32, under: 3.15 },
-        hcap: { h: 2.85, a: 1.40 }
-      },
-      {
-        id: "m-bask-1",
-        sport: "Basketball",
-        country: "Finland",
-        league: "Korisliiga, Women",
-        home: "BC Nokia Women",
-        away: "Kouvottaret Women",
-        status: "LIVE",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(0, 18, 0),
-        minuteMark: 26,
-        liveScore: "42 - 39",
-        odds: { home: 1.94, draw: 12.0, away: 1.71 },
-        up1: { home: 1.82, draw: 11.5, away: 1.62 },
-        up2: { home: 1.76, draw: 11.0, away: 1.58 },
-        dc: { x1: 1.82, x12: 1.05, x2: 1.65 },
-        btts: { yes: 1.02, no: 9.50 },
-        ou25: { over: 1.15, under: 4.80 },
-        hcap: { h: 2.05, a: 1.75 }
-      },
-      {
-        id: "m-ten-1",
-        sport: "Tennis",
-        country: "Argentina",
-        league: "WTA 125 Buenos Aires",
-        home: "Maristany Zuleta de Reales, G.",
-        away: "Lepchenko, Varvara",
-        status: "UPCOMING",
-        inMatchesFeed: true,
-        date: buildIsoDateForOffset(2, 18, 0),
-        minuteMark: 0,
-        liveScore: "0 - 0",
-        odds: { home: 1.23, draw: 10.0, away: 3.85 },
-        up1: { home: 1.20, draw: 9.5, away: 3.55 },
-        up2: { home: 1.18, draw: 9.0, away: 3.30 },
-        dc: { x1: 1.18, x12: 1.04, x2: 3.20 },
-        btts: { yes: 1.50, no: 2.40 },
-        ou25: { over: 1.55, under: 2.30 },
-        hcap: { h: 1.65, a: 2.15 }
       }
     ];
 
-    /**
-     * Generates a rich 14-day sports catalog (1,990+ matches across Football,
-     * eFootball, Basketball, and Tennis) so "All Sports (1,988+)" and every
-     * day from LIVE NOW through +14 DAYS have deep, realistic fixtures.
-     */
-    function buildFullFederationCatalog() {
-      const catalog = SEED_MATCHES.map(m => ({ ...m }));
-      const sportsCycle = ["Football", "Football", "Football", "eFootball", "Basketball", "Tennis"];
-      const leaguePool = [
-        { country: "England", league: "Premier League", h: ["Chelsea FC", "Tottenham Hotspur", "Newcastle United", "Aston Villa"], a: ["Brighton", "West Ham", "Fulham", "Wolves"] },
-        { country: "Italy", league: "Serie A", h: ["Atalanta BC", "Lazio", "AS Roma", "Fiorentina"], a: ["Bologna", "Torino", "Udinese", "Genoa"] },
-        { country: "Spain", league: "LaLiga", h: ["Atletico Madrid", "Real Betis", "Villarreal", "Sevilla"], a: ["Valencia", "Celta Vigo", "Osasuna", "Girona"] },
-        { country: "France", league: "Ligue 1", h: ["AS Monaco", "Lyon", "Lille OSC", "Nice"], a: ["Lens", "Rennes", "Strasbourg", "Reims"] },
-        { country: "Germany", league: "Bundesliga", h: ["RB Leipzig", "Eintracht Frankfurt", "SC Freiburg", "Wolfsburg"], a: ["Mainz 05", "Hoffenheim", "Werder Bremen", "Augsburg"] },
-        { country: "International", league: "UEFA Champions League", h: ["Manchester City", "Inter Milan", "Bayer Leverkusen", "Sporting CP"], a: ["PSV Eindhoven", "Celtic FC", "Feyenoord", "RB Salzburg"] },
-        { country: "Italy", league: "Coppa Italia", h: ["Bologna FC", "Lazio", "Udinese", "Torino"], a: ["Cremonese", "Palermo", "Bari", "Spezia"] },
-        { country: "Spain", league: "Copa del Rey", h: ["Real Zaragoza", "Mallorca", "Rayo Vallecano", "Espanyol"], a: ["Levante", "Elche", "Las Palmas", "Getafe"] },
-        { country: "Germany", league: "DFB Pokal", h: ["Hamburger SV", "FC Koln", "Schalke 04", "Fortuna Dusseldorf"], a: ["St. Pauli", "Darmstadt", "Karlsruher", "Hannover 96"] },
-        { country: "International", league: "UEFA Europa League", h: ["Athletic Club", "Ajax", "Galatasaray", "Fenerbahce"], a: ["Rangers", "AZ Alkmaar", "Midtjylland", "Slavia Prague"] },
-        { country: "International", league: "UEFA Conference League", h: ["Chelsea FC", "Legia Warsaw", "Cercle Brugge", "Omonia"], a: ["Gent", "Hearts", "APOEL", "Rapid Wien"] }
-      ];
+    function normalizeRemoteMatch(item, idx) {
+      if (!item || item.status === "FT") return null;
+      const baseOdds = item.odds || { home: 2.10, draw: 3.30, away: 3.20 };
+      const oh = Number(baseOdds.home) || 2.10;
+      const od = Number(baseOdds.draw) || 3.30;
+      const oa = Number(baseOdds.away) || 3.20;
 
-      const totalGenerated = 1980;
-      for (let i = 0; i < totalGenerated; i++) {
-        const sp = sportsCycle[i % sportsCycle.length];
-        const lp = leaguePool[i % leaguePool.length];
-        const homeTeam = lp.h[i % lp.h.length] + " " + (i % 9 + 1);
-        const awayTeam = lp.a[(i + 2) % lp.a.length] + " " + ((i % 7) + 1);
-        const dayOffset = i % 15; // Covers Today (0) through +14 days
-        const hour = 12 + (i % 11);
-        const min = (i * 15) % 60;
-        const isLive = i < 14;
-        const hOdd = Number((1.45 + ((i % 18) * 0.14)).toFixed(2));
-        const dOdd = Number((2.95 + ((i % 10) * 0.15)).toFixed(2));
-        const aOdd = Number((1.65 + (((i + 4) % 16) * 0.16)).toFixed(2));
-
-        catalog.push({
-          id: "m-fed-" + (i + 1),
-          sport: sp,
-          country: lp.country,
-          league: lp.league,
-          home: homeTeam,
-          away: awayTeam,
-          status: isLive ? "LIVE" : "UPCOMING",
-          inMatchesFeed: i < 24,
-          date: buildIsoDateForOffset(dayOffset, hour, min),
-          minuteMark: isLive ? ((i * 7) % 85) + 5 : 0,
-          liveScore: isLive ? ((i % 3) + " - " + ((i + 1) % 3)) : "0 - 0",
-          odds: { home: hOdd, draw: dOdd, away: aOdd },
-          up1: { home: Number((hOdd * 0.86).toFixed(2)), draw: Number((dOdd * 0.96).toFixed(2)), away: Number((aOdd * 0.86).toFixed(2)) },
-          up2: { home: Number((hOdd * 0.93).toFixed(2)), draw: Number((dOdd * 0.98).toFixed(2)), away: Number((aOdd * 0.93).toFixed(2)) },
-          dc: { x1: 1.28, x12: 1.25, x2: 1.68 },
-          btts: { yes: 1.72, no: 2.05 },
-          ou25: { over: 1.85, under: 1.92 },
-          hcap: { h: 2.45, a: 1.54 }
-        });
-      }
-
-      return catalog;
+      return {
+        id: String(item.id || ("remote-fx-" + (idx + 1))),
+        sport: String(item.sport || "Football"),
+        country: String(item.country || "International"),
+        league: String(item.league || "Global League"),
+        home: String(item.home || ("Home Team " + (idx + 1))),
+        away: String(item.away || ("Away Team " + (idx + 1))),
+        status: item.status === "LIVE" ? "LIVE" : "UPCOMING",
+        inMatchesFeed: item.inMatchesFeed !== false,
+        date: item.date || new Date().toISOString(),
+        minuteMark: Number(item.minuteMark || 0),
+        liveScore: String(item.liveScore || "0 - 0"),
+        odds: { home: oh, draw: od, away: oa },
+        up1: item.up1 || { home: Number((oh * 0.86).toFixed(2)), draw: Number((od * 0.96).toFixed(2)), away: Number((oa * 0.86).toFixed(2)) },
+        up2: item.up2 || { home: Number((oh * 0.93).toFixed(2)), draw: Number((od * 0.98).toFixed(2)), away: Number((oa * 0.93).toFixed(2)) },
+        dc: item.dc || { x1: 1.28, x12: 1.26, x2: 1.66 },
+        btts: item.btts || { yes: 1.72, no: 2.05 },
+        ou25: item.ou25 || { over: 1.85, under: 1.92 },
+        hcap: item.hcap || { h: 2.55, a: 1.50 }
+      };
     }
 
-    let WINPI_MATCHES = buildFullFederationCatalog();
+    let WINPI_MATCHES = SEED_MATCHES.map(m => ({ ...m }));
 
-    /**
-     * Core logic: filter out finished ("FT") matches and sort chronologically
-     * by match date so LIVE and scheduled matches appear in exact order.
-     */
     function getSortedActiveMatches(sourceList) {
       const list = Array.isArray(sourceList) ? sourceList : WINPI_MATCHES;
       const matchesToShow = list.filter(m => m && m.status !== "FT");
@@ -1310,10 +995,6 @@
       return matchesToShow;
     }
 
-    /**
-     * Computes live match counts per league and per country from active
-     * non-FT matches so counts automatically change whenever matches arrive or finish.
-     */
     function computeLiveLeagueAndCountryCounts() {
       const active = getSortedActiveMatches(WINPI_MATCHES);
       const leagueCounts = {};
@@ -1328,21 +1009,45 @@
     }
 
     /**
-     * Refreshes or syncs federation match feed and re-renders active views.
+     * Fetches live & upcoming fixtures from /api/matches (API-Sports backend),
+     * deduplicates them cleanly, and updates active views automatically.
      */
-    function fetchMatches() {
+    async function fetchMatches() {
       WINPI_STATE.feedSyncBatch += 1;
       const now = new Date();
       WINPI_STATE.lastAutoRefreshLabel = formatTime24(now.getHours(), now.getMinutes()) + ":" + String(now.getSeconds()).padStart(2, "0");
 
-      // Advance live minute marks slightly for LIVE matches
-      WINPI_MATCHES = WINPI_MATCHES.map(m => {
-        if (m.status === "LIVE") {
-          const nextMin = (m.minuteMark || 10) < 89 ? (m.minuteMark || 10) + 1 : 89;
-          return { ...m, minuteMark: nextMin };
+      try {
+        const res = await fetch("/api/matches", { method: "GET", headers: { "Accept": "application/json" } });
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data && Array.isArray(data.matches) && data.matches.length > 0) {
+            const seen = new Set();
+            const normalized = [];
+            data.matches.forEach((raw, idx) => {
+              const clean = normalizeRemoteMatch(raw, idx);
+              if (!clean) return;
+              const dedupeKey = (clean.sport + "|" + clean.country + "|" + clean.league + "|" + clean.home + "|" + clean.away).toLowerCase();
+              if (seen.has(dedupeKey)) return;
+              seen.add(dedupeKey);
+              normalized.push(clean);
+            });
+
+            if (normalized.length > 0) {
+              WINPI_MATCHES = normalized;
+              WINPI_STATE.liveApiConnected = Boolean(data.liveProviderConnected);
+              WINPI_STATE.liveApiSource = String(data.source || "api-matches");
+              if (WINPI_MATCHES[0] && !WINPI_STATE.matchAnalyticsId) {
+                WINPI_STATE.matchAnalyticsId = WINPI_MATCHES[0].id;
+              } else if (!WINPI_MATCHES.some(m => m.id === WINPI_STATE.matchAnalyticsId) && WINPI_MATCHES[0]) {
+                WINPI_STATE.matchAnalyticsId = WINPI_MATCHES[0].id;
+              }
+            }
+          }
         }
-        return m;
-      });
+      } catch (err) {
+        WINPI_STATE.liveApiConnected = false;
+      }
 
       updateBottomAndMenuCounts();
       if (WINPI_STATE.authenticated) {
@@ -1377,10 +1082,12 @@
         hcap: { h: 2.55, a: 1.48 }
       };
       WINPI_MATCHES.unshift(newMatch);
-      fetchMatches();
+      updateBottomAndMenuCounts();
+      if (WINPI_STATE.authenticated) {
+        renderCurrentSection();
+      }
     }
 
-    // Start 60-second automatic refresh loop
     setInterval(fetchMatches, 60000);
 
     // =========================================================================
@@ -1569,11 +1276,9 @@
       updateWalletDisplays();
       updateBottomAndMenuCounts();
       goHomePage();
+      fetchMatches();
     }
 
-    /**
-     * Returns directly to the Home page and resets active country/league filters.
-     */
     function goHomePage() {
       WINPI_STATE.selectedCountry = null;
       WINPI_STATE.selectedLeague = null;
@@ -1585,10 +1290,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /**
-     * Navigates to any section and records it on the navigation stack so the
-     * Back button returns to the exact previous section or Home.
-     */
     function navigateToSection(sec, labelText, pushHistory) {
       const shouldPush = pushHistory !== false;
       if (shouldPush) {
@@ -1611,9 +1312,6 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    /**
-     * Steps backward to the previous branch or closes an open drawer/modal.
-     */
     function handleBackButton(fromBrowserPopstate) {
       const sideDrawer = document.getElementById("side-menu-drawer");
       if (sideDrawer && !sideDrawer.classList.contains("hidden")) {
@@ -1794,7 +1492,6 @@
       if (isNaN(val) || val <= 0) return;
 
       if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-        // Fallback test credit when outside Pi Browser payment sheet
         WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + val).toFixed(4));
         updateWalletDisplays();
         closeDepositModal();
@@ -2044,35 +1741,29 @@
     function handleLoadedCode() {
       const inp = document.getElementById("betslip-code-input");
       const code = ((inp && inp.value) || "WINPI-PIONEER").trim().toUpperCase();
-      const presets = {
-        "WINPI-LIVE": [
-          { matchId: "m-eve-liv", market: "1X2 | Full Time", pick: "2", odd: 1.82 },
-          { matchId: "m-bdi-primus-1", market: "1X2 | Full Time", pick: "1", odd: 2.15 }
-        ],
-        "WINPI-TZ": [
-          { matchId: "m-tz-nbc-1", market: "1X2 | Full Time", pick: "1", odd: 2.05 }
-        ],
-        "WINPI-PT": [
-          { matchId: "m-it-seriea-1", market: "1X2 | Full Time", pick: "1", odd: 1.92 }
-        ]
-      };
-      const picks = presets[code] || [
-        { matchId: "m-eve-liv", market: "1X2 | Full Time", pick: "2", odd: 1.82 },
-        { matchId: "m-es-laliga-1", market: "1X2 | Full Time", pick: "1", odd: 2.18 }
-      ];
+      const firstMatch = WINPI_MATCHES[0] || SEED_MATCHES[0];
+      const secondMatch = WINPI_MATCHES[1] || firstMatch;
 
-      WINPI_STATE.betslip = picks.map(p => {
-        const m = WINPI_MATCHES.find(x => x.id === p.matchId) || WINPI_MATCHES[0];
-        return {
-          key: m.id + "::" + p.market + "::" + p.pick,
-          matchId: m.id,
-          matchLabel: m.home + " vs " + m.away,
-          league: m.league,
-          market: p.market,
-          pick: p.pick,
-          odd: p.odd
-        };
-      });
+      WINPI_STATE.betslip = [
+        {
+          key: firstMatch.id + "::1X2 | Full Time::2",
+          matchId: firstMatch.id,
+          matchLabel: firstMatch.home + " vs " + firstMatch.away,
+          league: firstMatch.league,
+          market: "1X2 | Full Time",
+          pick: "2",
+          odd: Number((firstMatch.odds && firstMatch.odds.away) || 1.82)
+        },
+        {
+          key: secondMatch.id + "::1X2 | Full Time::1",
+          matchId: secondMatch.id,
+          matchLabel: secondMatch.home + " vs " + secondMatch.away,
+          league: secondMatch.league,
+          market: "1X2 | Full Time",
+          pick: "1",
+          odd: Number((secondMatch.odds && secondMatch.odds.home) || 2.10)
+        }
+      ];
       updateWalletDisplays();
       renderBetslipModal();
       showSlipFeedback("Loaded code '" + code + "' (" + WINPI_STATE.betslip.length + " picks ready in Pi).");
@@ -2100,14 +1791,15 @@
             : (WINPI_STATE.myBets.length > 0 ? WINPI_STATE.myBets[0].legs : []));
 
       if (!source || source.length === 0) {
+        const m0 = WINPI_MATCHES[0] || SEED_MATCHES[0];
         WINPI_STATE.betslip.push({
-          key: "m-eve-liv::1X2 | Full Time::2",
-          matchId: "m-eve-liv",
-          matchLabel: "Everton FC vs Liverpool FC",
-          league: "Premier League",
+          key: m0.id + "::1X2 | Full Time::2",
+          matchId: m0.id,
+          matchLabel: m0.home + " vs " + m0.away,
+          league: m0.league,
           market: "1X2 | Full Time",
           pick: "2",
-          odd: 1.82
+          odd: Number((m0.odds && m0.odds.away) || 1.82)
         });
         showSlipFeedback("Added featured Pioneer pick to your Betslip.");
       } else {
@@ -2392,10 +2084,6 @@
       `;
     }
 
-    /**
-     * Renders Home, Sports, Live, or Upcoming with active matches displayed
-     * immediately on Home so visitors see live & scheduled fixtures right away.
-     */
     function renderSportsAndHomeSection(mode) {
       const sports = ["ALL", "Football", "eFootball", "Basketball", "Tennis"];
       const allActive = getSortedActiveMatches(WINPI_MATCHES);
@@ -2445,9 +2133,13 @@
                 ? "Sports Fixtures"
                 : "WINPI Featured & Live Fixtures"));
 
+      const feedStatusText = WINPI_STATE.liveApiConnected
+        ? "Live API-Sports Connected \u2022 " + allActive.length + " active \u2022 " + WINPI_STATE.lastAutoRefreshLabel
+        : allActive.length + " active fixtures \u2022 Auto-refresh 60s (" + WINPI_STATE.lastAutoRefreshLabel + ")";
+
       return `
         <div class="space-y-3">
-          ${renderSectionBackHeader(headingTitle, WINPI_STATE.sectionContextLabel + " \u2022 Auto-refresh 60s (" + WINPI_STATE.lastAutoRefreshLabel + ")")}
+          ${renderSectionBackHeader(headingTitle, WINPI_STATE.sectionContextLabel + " \u2022 " + feedStatusText)}
 
           <!-- SPORT FILTER STRIP -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -2460,7 +2152,7 @@
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-extrabold text-white">Show 1UP &amp; 2UP Markets</div>
-              <div class="text-[11px] text-purple-300">${allActive.length} active fixtures &bull; Auto-refresh every 60s</div>
+              <div class="text-[11px] text-amber-300 font-semibold">${escapeHtml(feedStatusText)}</div>
             </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="fetchMatches()"
@@ -2521,10 +2213,6 @@
       `;
     }
 
-    /**
-     * Dedicated MATCHES section showing matches synced into the Matches feed,
-     * with live sync controls for Live, Upcoming, and 14-day federation lists.
-     */
     function renderMatchesFeedOnlySection() {
       const feedMatches = getFilteredMatches({ onlyMatchesFeed: true });
       return `
@@ -2534,7 +2222,7 @@
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <div class="text-xs font-black text-amber-300">Federation Feed Sync (${feedMatches.length} in Matches)</div>
-              <span class="text-[10px] font-bold text-purple-200">FT Filtered Out</span>
+              <span class="text-[10px] font-bold text-purple-200">${WINPI_STATE.liveApiConnected ? "API-Sports Live" : "FT Filtered Out"}</span>
             </div>
             <div class="grid grid-cols-3 gap-1.5 text-[11px] font-extrabold">
               <button type="button" onclick="syncMoreFederationMatches('live')"
@@ -2545,9 +2233,9 @@
                 class="py-2 px-2 rounded-lg bg-purple-800 hover:bg-purple-700 text-white cursor-pointer">
                 + Sync Upcoming
               </button>
-              <button type="button" onclick="syncMoreFederationMatches('14day')"
+              <button type="button" onclick="fetchMatches()"
                 class="py-2 px-2 rounded-lg bg-[#150a29] hover:bg-[#2c1657] border border-purple-400/30 text-amber-300 cursor-pointer">
-                + Sync 14-Day List
+                Sync API Now
               </button>
             </div>
           </div>
@@ -2559,9 +2247,6 @@
       `;
     }
 
-    /**
-     * Dedicated LEAGUES & COUNTRIES section with dynamic federation counts.
-     */
     function renderLeaguesSection() {
       const { leagueCounts, countryCounts } = computeLiveLeagueAndCountryCounts();
       const allCountries = [...POPULAR_COUNTRIES_LIST, ...OTHER_COUNTRIES_LIST].sort((a, b) => a.name.localeCompare(b.name));
@@ -2649,10 +2334,57 @@
       navigateToSection("popular", "Match Analytics \u2022 " + matchId);
     }
 
+    function buildDynamicAnalytics(matchObj) {
+      if (matchObj && matchObj.analytics) return matchObj.analytics;
+      const h = (matchObj && matchObj.home) || "Home Team";
+      const a = (matchObj && matchObj.away) || "Away Team";
+      const lg = (matchObj && matchObj.league) || "Global League";
+      const dStr = formatDateDDMMYYYY(new Date((matchObj && matchObj.date) || Date.now()));
+      return {
+        winProb: { home: 42, draw: 26, away: 32 },
+        prevMeetings: { homeWins: 4, draws: 3, awayWins: 3 },
+        form: {
+          teamName: h.toUpperCase(),
+          season: lg,
+          pos: 3, mp: 10, pts: 19,
+          last5: ["W", "D", "W", "W", "L"],
+          home5: ["W", "W", "D", "W", "W"],
+          away5: ["D", "L", "W", "D", "W"],
+          htWin: "45%", fts: "60%", cs: "35%",
+          homeHtWin: "50%", homeFts: "70%", homeCs: "40%",
+          awayHtWin: "40%", awayFts: "50%", awayCs: "30%"
+        },
+        teamStats: {
+          homePlayed: 5, awayPlayed: 5,
+          homeWinPct: "60%", awayWinPct: "40%",
+          homeGoals: 8, awayGoals: 6,
+          homeAvgFor: "1.60", awayAvgFor: "1.20",
+          homeAvgAgainst: "0.80", awayAvgAgainst: "1.00",
+          homeBtts: "55%", awayBtts: "50%"
+        },
+        recentMatches: [
+          { date: dStr, comp: lg, line: h + " vs " + a + " (" + ((matchObj && matchObj.liveScore) || "0 - 0") + ")", tag: "W" }
+        ],
+        markets: {
+          POPULAR: [
+            { name: "1X2 | Full Time", picks: [["1", (matchObj && matchObj.odds && matchObj.odds.home) || 2.10], ["X", (matchObj && matchObj.odds && matchObj.odds.draw) || 3.30], ["2", (matchObj && matchObj.odds && matchObj.odds.away) || 3.20]] },
+            { name: "Double Chance", picks: [["1X", (matchObj && matchObj.dc && matchObj.dc.x1) || 1.28], ["12", (matchObj && matchObj.dc && matchObj.dc.x12) || 1.26], ["X2", (matchObj && matchObj.dc && matchObj.dc.x2) || 1.66]] },
+            { name: "Both Teams To Score", picks: [["Yes", (matchObj && matchObj.btts && matchObj.btts.yes) || 1.72], ["No", (matchObj && matchObj.btts && matchObj.btts.no) || 2.05]] }
+          ],
+          GOALS: [
+            { name: "Total Goals Over/Under 2.5", picks: [["Over 2.5", (matchObj && matchObj.ou25 && matchObj.ou25.over) || 1.85], ["Under 2.5", (matchObj && matchObj.ou25 && matchObj.ou25.under) || 1.92]] }
+          ],
+          HALVES: [
+            { name: "1st Half 1X2", picks: [["1", 2.45], ["X", 2.15], ["2", 3.35]] }
+          ]
+        }
+      };
+    }
+
     function renderPopularAndAnalyticsSection() {
       const activeList = getSortedActiveMatches(WINPI_MATCHES);
       const baseMatch = activeList.find(m => m.id === WINPI_STATE.matchAnalyticsId) || activeList[0] || SEED_MATCHES[0];
-      const ana = baseMatch.analytics || SEED_MATCHES[0].analytics;
+      const ana = buildDynamicAnalytics(baseMatch);
       const matchSchedule = getMatchScheduleText(baseMatch);
 
       const selectorButtons = activeList.slice(0, 8).map(m => {
@@ -3300,6 +3032,7 @@
     setAuthMode("signup");
     syncNetworkBadge();
     updateBottomAndMenuCounts();
+    fetchMatches();
   </script>
 </body>
 </html>
