@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WINPI - Pi Sports Analytics, Global Leagues & Arcade</title>
+  <title>WINPI - Pi Sports Analytics, Global Leagues &amp; Casino</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <script>
@@ -67,6 +67,14 @@
     }
     .winpi-live-dot {
       animation: winpiPulse 1.3s infinite;
+    }
+
+    @keyframes planeFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .aviator-plane-anim {
+      animation: planeFloat 1.6s ease-in-out infinite;
     }
   </style>
 </head>
@@ -142,7 +150,7 @@
           </button>
         </div>
         <div id="auth-hint-box" class="hidden p-2.5 rounded-lg bg-[#160b2c] border border-amber-400/30 text-[11px] text-amber-100">
-          In Pi Browser, <strong>WINPI</strong> uses <code>Pi.authenticate(['username', 'payments'])</code>. Once logged in, your session stays active across reloads until you click <strong>Logout</strong> inside <strong>Account</strong>.
+          In Pi Browser, <strong>WINPI</strong> uses <code>Pi.authenticate(['username', 'payments'])</code>. First-time users register via <strong>Sign with Pi</strong>; returning Pioneers use <strong>Login with Pi</strong> and restore their saved balance, betslips, and statements.
         </div>
       </div>
     </div>
@@ -151,11 +159,10 @@
   <!-- MAIN WINPI APPLICATION SHELL -->
   <div id="winpi-app" class="hidden flex-1 flex flex-col pb-24">
 
-    <!-- STICKY TOP BRAND HEADER: HAMBURGER MENU ON LEFT + WINPI BRAND BESIDE IT -->
+    <!-- STICKY TOP BRAND HEADER -->
     <header class="sticky top-[28px] z-40 bg-[#1d0f38] text-white shadow-lg border-b border-purple-500/25">
       <div class="px-3 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
-          <!-- 3-LINE MENU BUTTON -->
           <button id="btn-open-side-menu" type="button" onclick="openSideMenuDrawer()" aria-label="Open WINPI Menu"
             class="w-9 h-9 rounded-lg bg-[#140928] hover:bg-[#2a1554] border border-purple-400/35 flex flex-col items-center justify-center gap-1 cursor-pointer">
             <span class="w-4 h-0.5 bg-amber-400 rounded"></span>
@@ -163,7 +170,6 @@
             <span class="w-4 h-0.5 bg-amber-400 rounded"></span>
           </button>
 
-          <!-- WINPI BRAND LOGO (ALWAYS RETURNS TO HOME ON CLICK) -->
           <button id="brand-home-btn" type="button" onclick="goHomePage()" class="flex items-center gap-1.5 text-left cursor-pointer">
             <span class="text-xl font-black tracking-tight text-amber-400 hover:text-amber-300 transition">WINPI</span>
           </button>
@@ -179,7 +185,7 @@
             ?
           </button>
 
-          <!-- BALANCE PILL (STARTS AT 0.00 PI BEFORE DEPOSIT) -->
+          <!-- BALANCE PILL -->
           <div class="flex items-center bg-[#130926] border border-amber-400/35 rounded-full pl-2.5 pr-1 py-0.5 gap-1.5">
             <button type="button" onclick="toggleBalanceVisibility()" class="text-[10px] font-bold text-purple-200 hover:text-white cursor-pointer" title="Toggle balance visibility">
               Hide
@@ -195,7 +201,7 @@
         </div>
       </div>
 
-      <!-- PRIMARY TOP NAVIGATION TABS (INCLUDES MATCHES & LEAGUES & ALL BRANCHES) -->
+      <!-- PRIMARY TOP NAVIGATION TABS -->
       <nav class="flex items-center gap-1 px-2 py-1.5 bg-[#26144a] overflow-x-auto no-scrollbar border-t border-purple-500/20 text-xs font-bold">
         <button id="nav-home" type="button" onclick="goHomePage()"
           class="top-nav-btn px-3 py-1.5 rounded-lg bg-amber-400 text-[#180b30] whitespace-nowrap cursor-pointer">
@@ -261,14 +267,13 @@
     </footer>
   </div>
 
-  <!-- SLIDE-OUT MENU DRAWER (3-LINE HAMBURGER MENU) -->
+  <!-- SLIDE-OUT MENU DRAWER -->
   <div id="side-menu-drawer" class="hidden fixed inset-0 z-50 bg-black/75 flex">
     <div class="w-[88%] max-w-sm bg-[#1c0e38] text-white h-full overflow-y-auto border-r border-purple-500/35 shadow-2xl flex flex-col">
-      <!-- DRAWER TOP HEADER -->
       <div class="sticky top-0 z-10 bg-[#130926] px-4 py-3 flex items-center justify-between border-b border-purple-500/30">
         <button type="button" onclick="closeSideMenuDrawer(); goHomePage();" class="text-left cursor-pointer">
           <div class="text-base font-black text-amber-400">WINPI MENU</div>
-          <div class="text-[10px] text-purple-300">Sports, Leagues, Countries &amp; Arcade</div>
+          <div class="text-[10px] text-purple-300">Sports, Leagues, Countries &amp; Casino</div>
         </button>
         <button id="btn-close-side-menu" type="button" onclick="closeSideMenuDrawer()" aria-label="Close Menu"
           class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 font-black text-base flex items-center justify-center cursor-pointer">
@@ -277,7 +282,6 @@
       </div>
 
       <div class="p-3.5 space-y-4 text-xs">
-        <!-- 1. VERTICAL NAVIGATION LIST -->
         <div class="space-y-1">
           <button type="button" onclick="closeSideMenuDrawer(); goHomePage();"
             class="w-full py-2.5 px-3 rounded-lg bg-[#251349] hover:bg-[#311a5e] text-left font-extrabold text-amber-300 flex items-center justify-between cursor-pointer">
@@ -316,7 +320,6 @@
           </button>
         </div>
 
-        <!-- 2. HORIZONTAL SPORTS STRIP INSIDE MENU -->
         <div class="pt-1 border-t border-purple-500/25">
           <div class="text-[10px] font-black uppercase text-purple-300 mb-2">Sports Quick Filter</div>
           <div class="grid grid-cols-2 gap-1.5">
@@ -339,20 +342,15 @@
           </div>
         </div>
 
-        <!-- 3. FEATURED LEAGUES INSIDE MENU WITH LIVE FEDERATION MATCH COUNTS -->
         <div id="menu-featured-leagues-container" class="pt-2 border-t border-purple-500/25 space-y-1.5"></div>
-
-        <!-- 4. POPULAR COUNTRIES INSIDE MENU -->
         <div id="menu-popular-countries-container" class="pt-2 border-t border-purple-500/25 space-y-1.5"></div>
-
-        <!-- 5. OTHER COUNTRIES INSIDE MENU -->
         <div id="menu-other-countries-container" class="pt-2 border-t border-purple-500/25 space-y-1.5"></div>
       </div>
     </div>
     <div class="flex-1" onclick="closeSideMenuDrawer()"></div>
   </div>
 
-  <!-- BOTTOM NAVIGATION BAR (5 ITEMS: LEAGUES / COUNTRIES(89), MATCHES, BETSLIP, MY PICKS, ACCOUNT) -->
+  <!-- BOTTOM NAVIGATION BAR -->
   <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#140928] border-t border-purple-500/30 text-white grid grid-cols-5 py-1.5 text-[11px] font-semibold">
     <button id="bnav-menu" type="button" onclick="navigateToSection('leagues', 'Leagues & Countries')" class="flex flex-col items-center justify-center py-0.5 text-purple-200 hover:text-amber-300 cursor-pointer">
       <span class="text-xs font-black">Leagues</span>
@@ -389,7 +387,6 @@
         </button>
       </div>
 
-      <!-- ACTION BAR INSIDE BETSLIP -->
       <div class="p-3 bg-[#190d33] border-b border-purple-500/25 space-y-2.5">
         <div class="flex gap-2">
           <input id="betslip-code-input" type="text" placeholder="Betslip Code (e.g. WINPI-LIVE, WINPI-TZ, WINPI-PT)"
@@ -417,10 +414,8 @@
         <div id="slip-feedback-msg" class="hidden text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-purple-950 text-amber-200 border border-amber-400/30"></div>
       </div>
 
-      <!-- SCROLLABLE SELECTIONS AREA -->
       <div id="betslip-items-container" class="p-4 space-y-2.5 overflow-y-auto flex-1 winpi-drawer-scroll"></div>
 
-      <!-- STAKE, CASHOUT & PLACE PICK FOOTER -->
       <div class="p-4 bg-[#170b2e] border-t border-purple-500/25 space-y-3">
         <div class="flex items-center justify-between text-xs">
           <span class="font-bold text-purple-200">Pick Stake (&pi;):</span>
@@ -477,6 +472,23 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- INSPECT PLACED BETSLIP MODAL (VIEW ALL PICKS + LIVE CASHOUT ON ACTIVE BETSLIP) -->
+  <div id="inspect-betslip-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-[#211140] text-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-amber-400/40 flex flex-col max-h-[88vh]">
+      <div class="bg-[#150a29] px-4 py-3 flex items-center justify-between border-b border-purple-500/25">
+        <div>
+          <div id="inspect-slip-title" class="font-black text-sm text-amber-300">Betslip Details</div>
+          <div id="inspect-slip-meta" class="text-[11px] text-purple-200">Status &bull; Match Time</div>
+        </div>
+        <button type="button" onclick="closeInspectBetslipModal()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
+          Close &times;
+        </button>
+      </div>
+      <div id="inspect-slip-legs" class="p-4 space-y-2 overflow-y-auto flex-1 winpi-drawer-scroll text-xs"></div>
+      <div id="inspect-slip-footer" class="p-4 bg-[#160b2c] border-t border-purple-500/25 space-y-2.5 text-xs"></div>
     </div>
   </div>
 
@@ -561,73 +573,136 @@
         <button type="button" onclick="closeHelpModal()" class="text-xs font-bold px-2 py-1 rounded bg-white/10 cursor-pointer">&times;</button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-purple-100 leading-relaxed max-h-[75vh] overflow-y-auto winpi-drawer-scroll">
-        <p><strong>WINPI</strong> delivers live, upcoming, and 14-day sports feeds, league analytics, casino games, and Pi (&pi;) wallet actions for <strong>18+</strong> Pioneers.</p>
+        <p><strong>WINPI</strong> delivers live, upcoming, and 14-day sports feeds, league analytics, casino games, betslips, statements, and Pi (&pi;) wallet actions for <strong>18+</strong> Pioneers.</p>
         <ul class="list-disc pl-4 space-y-1 text-purple-200">
-          <li><strong>Persistent Pioneer Session:</strong> Your session, balance, Active betslips, Won/Settled history, and Statements stay saved across visits until you explicitly click <strong>Logout</strong> inside <strong>Account</strong>.</li>
-          <li><strong>Active Betslip Inspection &amp; Cashout:</strong> Tap any Active betslip in <strong>My Picks</strong> to inspect its matches and odds or execute an instant Cashout before matches finish.</li>
-          <li><strong>Live API-Sports Feed:</strong> Fetches real-time fixtures from <code>/api/matches</code> on launch, manual refresh, and every 60 seconds while hiding finished (<code>FT</code>) matches.</li>
+          <li><strong>Persistent User Storage:</strong> Betslips, balance, won/settled picks, and account statements stay saved per Pioneer account even after closing or logging out.</li>
+          <li><strong>Live Betslip Inspection &amp; Cashout:</strong> Tap any Active betslip under <strong>My Picks</strong> to inspect every selection and cash out while active.</li>
+          <li><strong>Crash &amp; Casino Studio:</strong> Play <strong>WINPI Aviator</strong> and all casino games with live multiplier progression, plane flight, round history, and live players table.</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- CASINO GAME PLAY MODAL WITH CUSTOM ARTWORK -->
-  <div id="casino-play-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
-    <div class="bg-[#1e103b] text-white w-full max-w-md rounded-2xl shadow-2xl border border-amber-400/35 overflow-hidden">
-      <div class="px-4 py-3 bg-[#140a29] flex items-center justify-between border-b border-purple-500/25">
-        <div>
-          <div id="casino-game-title" class="font-black text-sm text-amber-300">WINPI Casino Game</div>
-          <div id="casino-game-cat" class="text-[10px] text-purple-200">WINPI Arcade &bull; &pi; Only</div>
+  <!-- BETPAWA-STYLE CASINO STUDIO MODAL (WITH AVIATOR PLANE, ROUND ODDS HISTORY, ALL BETS / PREVIOUS / TOP) -->
+  <div id="casino-play-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#180d2e] text-white w-full max-w-xl rounded-2xl shadow-2xl border border-amber-400/40 overflow-hidden flex flex-col max-h-[92vh]">
+      <!-- TOP CASINO STUDIO BAR -->
+      <div class="px-4 py-2.5 bg-[#100821] flex items-center justify-between border-b border-purple-500/30">
+        <div class="flex items-center gap-2.5">
+          <span id="casino-game-title" class="font-black text-base tracking-tight text-amber-400">WINPI Aviator</span>
+          <span id="casino-game-cat" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-900/90 text-purple-200 border border-purple-500/30">Crash &bull; &pi;</span>
         </div>
-        <button type="button" onclick="closeCasinoModal()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">Back &times;</button>
-      </div>
-      <div class="p-4 space-y-3 text-xs">
-        <div id="casino-modal-artwork-wrap" class="w-full h-32 rounded-xl overflow-hidden border border-purple-400/30"></div>
-        <div id="casino-stage-box" class="p-3.5 rounded-xl bg-[#120826] border border-purple-400/25 text-center space-y-1.5">
-          <div id="casino-multiplier-readout" class="text-2xl font-black text-amber-400">1.00x</div>
-          <div id="casino-round-status" class="text-purple-100">Set your Pi (&pi;) round amount and launch a round.</div>
-        </div>
-        <div class="flex items-center justify-between gap-2">
-          <label class="font-bold text-purple-200">Round Stake (&pi;):</label>
-          <input id="casino-stake-input" type="number" step="0.1" min="0.1" value="0.5"
-            class="w-28 px-3 py-1.5 rounded-lg bg-[#110824] border border-purple-400/30 text-white font-extrabold text-right" />
-        </div>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="playCasinoRound('spin')"
-            class="py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#180b30] font-black cursor-pointer">
-            Play Round (&pi;)
-          </button>
-          <button type="button" onclick="playCasinoRound('boost')"
-            class="py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-black cursor-pointer">
-            Cashout / 2x Win
+        <div class="flex items-center gap-2">
+          <span id="casino-live-balance" class="text-xs font-extrabold text-amber-300 bg-[#1e103b] px-2.5 py-1 rounded-full border border-amber-400/30">0.00 &pi;</span>
+          <button type="button" onclick="closeCasinoModal()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
+            Exit &times;
           </button>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- BETSLIP DETAIL & ACTIVE CASHOUT MODAL -->
-  <div id="bet-detail-modal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#211140] text-white w-full max-w-lg rounded-t-2xl sm:rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] border border-amber-400/40">
-      <div class="bg-[#150a29] px-4 py-3 flex items-center justify-between border-b border-purple-500/25">
-        <div>
-          <div id="bet-detail-title" class="font-black text-amber-400 text-sm">Betslip Details</div>
-          <div id="bet-detail-subtitle" class="text-[11px] text-purple-200">Selections &amp; Live Cashout</div>
+      <!-- ROUND ODDS HISTORY STRIP (LIKE 1.89x / 3.63x / 420.80x IN AVIATOR) -->
+      <div id="casino-round-history-bar" class="px-3 py-2 bg-[#130a26] border-b border-purple-500/20 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-mono font-extrabold"></div>
+
+      <!-- SCROLLABLE CASINO BODY -->
+      <div class="p-3.5 space-y-3 overflow-y-auto flex-1 winpi-drawer-scroll text-xs">
+        <!-- LIVE CRASH / GAME STAGE WITH PLANE & ARTWORK -->
+        <div id="casino-stage-box" class="relative w-full h-44 rounded-2xl overflow-hidden border border-purple-400/30 bg-gradient-to-tr from-[#1b0b36] via-[#3b1259] to-[#7c2d12] flex flex-col justify-between p-3.5">
+          <div class="flex items-center justify-between z-10">
+            <span id="casino-round-badge" class="text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full bg-amber-400 text-[#180b30]">
+              READY FOR &pi; ROUND
+            </span>
+            <span id="casino-players-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-black/55 text-purple-100 border border-white/15">
+              2,056 Pioneers Online
+            </span>
+          </div>
+
+          <!-- CENTER MULTIPLIER READOUT -->
+          <div class="text-center z-10 my-auto">
+            <div id="casino-multiplier-readout" class="text-4xl font-black tracking-tight text-white drop-shadow">1.00x</div>
+            <div id="casino-round-status" class="text-[11px] text-amber-200 font-semibold mt-0.5">
+              Set your Pi (&pi;) stake and launch round or cash out early.
+            </div>
+          </div>
+
+          <!-- ANIMATED AIRCRAFT / GAME VISUAL -->
+          <div id="casino-stage-visual-layer" class="flex items-end justify-between z-10">
+            <div id="aviator-plane-box" class="aviator-plane-anim flex items-center gap-1.5 bg-black/45 px-2.5 py-1 rounded-full border border-amber-300/40">
+              <svg viewBox="0 0 64 32" class="w-10 h-5">
+                <path d="M4 20 L22 18 L34 6 L40 6 L34 18 L54 17 L60 12 L63 12 L59 20 L63 26 L59 26 L53 22 L34 22 L40 30 L34 30 L22 22 L4 22 Z" fill="#f43f5e"/>
+                <circle cx="24" cy="20" r="2.5" fill="#fde047"/>
+              </svg>
+              <span id="aviator-flight-tag" class="text-[10px] font-black text-amber-300">WINPI JET</span>
+            </div>
+            <div id="casino-mini-art" class="w-24 h-12 rounded-lg overflow-hidden border border-white/20"></div>
+          </div>
         </div>
-        <button type="button" onclick="closeBetDetailModal()" class="px-2.5 py-1 rounded bg-white/10 hover:bg-white/20 text-xs font-bold cursor-pointer">
-          Close &times;
-        </button>
+
+        <!-- STAKE & PLAY CONTROLS (SINGLE & BOOST / CASHOUT) -->
+        <div class="bg-[#211140] rounded-xl border border-purple-500/30 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="font-extrabold text-purple-100">Round Stake (&pi;):</label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="adjustCasinoStake(-0.2)" class="w-7 h-7 rounded-lg bg-[#130a26] border border-purple-400/30 font-black cursor-pointer">-</button>
+              <input id="casino-stake-input" type="number" step="0.1" min="0.1" value="0.5"
+                class="w-20 px-2 py-1 rounded-lg bg-[#110824] border border-purple-400/30 text-white font-extrabold text-center" />
+              <button type="button" onclick="adjustCasinoStake(0.2)" class="w-7 h-7 rounded-lg bg-[#130a26] border border-purple-400/30 font-black cursor-pointer">+</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 text-[11px] font-bold">
+            <button type="button" onclick="setCasinoStakePreset(0.5)" class="py-1.5 rounded-lg bg-[#140928] hover:bg-[#2b1554] border border-purple-500/25 cursor-pointer">0.5 &pi;</button>
+            <button type="button" onclick="setCasinoStakePreset(1)" class="py-1.5 rounded-lg bg-[#140928] hover:bg-[#2b1554] border border-purple-500/25 cursor-pointer">1.0 &pi;</button>
+            <button type="button" onclick="setCasinoStakePreset(2)" class="py-1.5 rounded-lg bg-[#140928] hover:bg-[#2b1554] border border-purple-500/25 cursor-pointer">2.0 &pi;</button>
+            <button type="button" onclick="setCasinoStakePreset(5)" class="py-1.5 rounded-lg bg-[#140928] hover:bg-[#2b1554] border border-purple-500/25 cursor-pointer">5.0 &pi;</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-casino-play" type="button" onclick="playCasinoRound('spin')"
+              class="py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#180b30] font-black text-xs cursor-pointer shadow">
+              Play Round (&pi;)
+            </button>
+            <button id="btn-casino-boost" type="button" onclick="playCasinoRound('boost')"
+              class="py-3 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-black text-xs cursor-pointer shadow">
+              Cashout / 2x Win
+            </button>
+          </div>
+        </div>
+
+        <!-- ALL BETS / PREVIOUS / TOP PLAYERS & HISTORY PANEL -->
+        <div class="bg-[#211140] rounded-xl border border-purple-500/30 p-3 space-y-2.5">
+          <div class="grid grid-cols-3 gap-1 bg-[#130a26] p-1 rounded-xl border border-purple-500/25 text-[11px] font-extrabold">
+            <button id="ctab-all" type="button" onclick="setCasinoBoardTab('all')"
+              class="py-1.5 rounded-lg bg-amber-400 text-[#180b30] cursor-pointer">All Bets</button>
+            <button id="ctab-previous" type="button" onclick="setCasinoBoardTab('previous')"
+              class="py-1.5 rounded-lg text-purple-200 cursor-pointer">Previous</button>
+            <button id="ctab-top" type="button" onclick="setCasinoBoardTab('top')"
+              class="py-1.5 rounded-lg text-purple-200 cursor-pointer">Top Wins</button>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-purple-300 px-0.5">
+            <span id="casino-bets-counter">3,375/3,375 Bets</span>
+            <span>Total Win (&pi;): <strong id="casino-total-win-pi" class="text-amber-300">0.00 &pi;</strong></span>
+          </div>
+
+          <div id="casino-leaderboard-list" class="space-y-1.5 max-h-40 overflow-y-auto winpi-drawer-scroll"></div>
+        </div>
       </div>
-      <div id="bet-detail-body" class="p-4 space-y-3 overflow-y-auto flex-1 winpi-drawer-scroll text-xs"></div>
     </div>
   </div>
 
   <script>
     // =========================================================================
-    // 1. APPLICATION STATE, PERSISTENT SESSION & MATCH-DATE SCHEDULE ENGINE
+    // 1. APPLICATION STATE + PER-USER PERSISTENCE (BETS, CASHOUT, STATEMENTS)
     // =========================================================================
-    const WINPI_STORAGE_PREFIX = "winpi_pioneer_vault_v2_";
-    const WINPI_SESSION_ACTIVE_KEY = "winpi_session_logged_in";
+    const DEFAULT_ROUND_HISTORY = [1.89, 3.63, 1.11, 1.68, 420.80, 1.68, 1.79, 2.44, 6.15];
+
+    const SEED_LIVE_PLAYERS = [
+      { player: "pioneer_tz", stake: 1.50, mult: "2.15x", win: 3.23, isUser: false },
+      { player: "sky_pilot_pi", stake: 2.00, mult: "1.89x", win: 3.78, isUser: false },
+      { player: "kigali_ace", stake: 0.80, mult: "3.63x", win: 2.90, isUser: false },
+      { player: "nairobi_jet", stake: 5.00, mult: "1.68x", win: 8.40, isUser: false },
+      { player: "kampala_777", stake: 1.20, mult: "4.20x", win: 5.04, isUser: false }
+    ];
 
     const WINPI_STATE = {
       authenticated: false,
@@ -648,12 +723,15 @@
       marketFilterTab: "ALL",
       show1Up2Up: true,
       casinoCategory: "ALL",
+      casinoBoardTab: "all",
+      casinoRoundHistory: DEFAULT_ROUND_HISTORY.slice(),
+      casinoPlayers: SEED_LIVE_PLAYERS.slice(),
       recentlyPlayedCasino: ["WINPI Aviator", "Aero \u03c0 Jet"],
       betslip: [],
       lastClearedSelections: [],
       myBets: [],
-      myBetsFilter: "ACTIVE",
-      selectedBetDetailId: null,
+      myBetsFilter: "active",
+      inspectedBetId: null,
       statements: [],
       withdrawals: [],
       expandedCountries: {},
@@ -664,127 +742,82 @@
       liveApiSource: "winpi-seed"
     };
 
-    function getUserVaultKey(username) {
-      const clean = String(username || WINPI_STATE.username || "pioneer_global").trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "_");
-      return WINPI_STORAGE_PREFIX + clean;
+    function getUserStorageKey(handle) {
+      const clean = String(handle || WINPI_STATE.username || "pioneer_global").trim().toLowerCase();
+      return "WINPI_USER_DATA_V1::" + clean;
     }
 
-    function saveUserVault() {
-      if (!WINPI_STATE.username) return;
+    function formatNowTimestamp() {
+      const now = new Date();
+      return formatDateDDMMYYYY(now) + " " + formatTime24(now.getHours(), now.getMinutes());
+    }
+
+    function recordStatement(type, title, amountPi, status) {
+      WINPI_STATE.statements.unshift({
+        id: "ST-" + Math.floor(100000 + Math.random() * 900000),
+        type: type,
+        title: title,
+        amount: Number(amountPi || 0),
+        status: status || "Completed",
+        time: formatNowTimestamp(),
+        balanceAfter: Number(WINPI_STATE.balancePi || 0)
+      });
+      if (WINPI_STATE.statements.length > 100) {
+        WINPI_STATE.statements.length = 100;
+      }
+      saveUserAccountState();
+    }
+
+    function saveUserAccountState() {
       try {
-        const snapshot = {
+        if (!WINPI_STATE.username) return;
+        const payload = {
           username: WINPI_STATE.username,
           country: WINPI_STATE.country,
           balancePi: Number(WINPI_STATE.balancePi || 0),
-          betslip: Array.isArray(WINPI_STATE.betslip) ? WINPI_STATE.betslip : [],
-          lastClearedSelections: Array.isArray(WINPI_STATE.lastClearedSelections) ? WINPI_STATE.lastClearedSelections : [],
-          myBets: Array.isArray(WINPI_STATE.myBets) ? WINPI_STATE.myBets : [],
-          statements: Array.isArray(WINPI_STATE.statements) ? WINPI_STATE.statements : [],
-          withdrawals: Array.isArray(WINPI_STATE.withdrawals) ? WINPI_STATE.withdrawals : [],
-          recentlyPlayedCasino: Array.isArray(WINPI_STATE.recentlyPlayedCasino) ? WINPI_STATE.recentlyPlayedCasino : ["WINPI Aviator", "Aero \u03c0 Jet"],
-          updatedAt: new Date().toISOString()
+          betslip: WINPI_STATE.betslip || [],
+          lastClearedSelections: WINPI_STATE.lastClearedSelections || [],
+          myBets: WINPI_STATE.myBets || [],
+          statements: WINPI_STATE.statements || [],
+          withdrawals: WINPI_STATE.withdrawals || [],
+          recentlyPlayedCasino: WINPI_STATE.recentlyPlayedCasino || ["WINPI Aviator", "Aero \u03c0 Jet"],
+          casinoRoundHistory: WINPI_STATE.casinoRoundHistory || DEFAULT_ROUND_HISTORY.slice()
         };
-        localStorage.setItem(getUserVaultKey(WINPI_STATE.username), JSON.stringify(snapshot));
-        localStorage.setItem("winpi_last_active_user", WINPI_STATE.username);
-        if (WINPI_STATE.authenticated) {
-          localStorage.setItem(WINPI_SESSION_ACTIVE_KEY, "1");
-        }
-      } catch (err) {
-        console.warn("WINPI localStorage save warning:", err);
-      }
+        localStorage.setItem(getUserStorageKey(WINPI_STATE.username), JSON.stringify(payload));
+      } catch (e) {}
     }
 
-    function loadUserVault(username) {
+    function loadUserAccountState(handle) {
       try {
-        const raw = localStorage.getItem(getUserVaultKey(username));
+        const raw = localStorage.getItem(getUserStorageKey(handle));
         if (!raw) return false;
-        const data = JSON.parse(raw);
-        if (!data || typeof data !== "object") return false;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return false;
 
-        WINPI_STATE.balancePi = Number(data.balancePi || 0);
-        if (data.country) WINPI_STATE.country = data.country;
-        WINPI_STATE.betslip = Array.isArray(data.betslip) ? data.betslip : [];
-        WINPI_STATE.lastClearedSelections = Array.isArray(data.lastClearedSelections) ? data.lastClearedSelections : [];
-        WINPI_STATE.myBets = Array.isArray(data.myBets) ? data.myBets : [];
-        WINPI_STATE.statements = Array.isArray(data.statements) ? data.statements : [];
-        WINPI_STATE.withdrawals = Array.isArray(data.withdrawals) ? data.withdrawals : [];
-        if (Array.isArray(data.recentlyPlayedCasino) && data.recentlyPlayedCasino.length > 0) {
-          WINPI_STATE.recentlyPlayedCasino = data.recentlyPlayedCasino;
+        WINPI_STATE.username = parsed.username || handle;
+        WINPI_STATE.country = parsed.country || WINPI_STATE.country;
+        WINPI_STATE.balancePi = Number(parsed.balancePi || 0);
+        WINPI_STATE.betslip = Array.isArray(parsed.betslip) ? parsed.betslip : [];
+        WINPI_STATE.lastClearedSelections = Array.isArray(parsed.lastClearedSelections) ? parsed.lastClearedSelections : [];
+        WINPI_STATE.myBets = Array.isArray(parsed.myBets) ? parsed.myBets : [];
+        WINPI_STATE.statements = Array.isArray(parsed.statements) ? parsed.statements : [];
+        WINPI_STATE.withdrawals = Array.isArray(parsed.withdrawals) ? parsed.withdrawals : [];
+        if (Array.isArray(parsed.recentlyPlayedCasino) && parsed.recentlyPlayedCasino.length > 0) {
+          WINPI_STATE.recentlyPlayedCasino = parsed.recentlyPlayedCasino;
         }
-        evaluateAndSettleMatureBets();
+        if (Array.isArray(parsed.casinoRoundHistory) && parsed.casinoRoundHistory.length > 0) {
+          WINPI_STATE.casinoRoundHistory = parsed.casinoRoundHistory;
+        }
         return true;
-      } catch (err) {
-        console.warn("WINPI localStorage load warning:", err);
+      } catch (e) {
         return false;
       }
-    }
-
-    function recordAccountStatement(type, title, amountPi, direction, refId) {
-      const now = getAnchorDate();
-      const timestamp = formatDateDDMMYYYY(now) + " " + formatTime24(now.getHours(), now.getMinutes());
-      WINPI_STATE.statements.unshift({
-        id: "ST-" + Math.floor(100000 + Math.random() * 900000),
-        type: String(type || "Transaction"),
-        title: String(title || "WINPI Activity"),
-        amount: Number(Math.abs(amountPi || 0).toFixed(4)),
-        direction: direction === "CREDIT" ? "CREDIT" : "DEBIT",
-        balanceAfter: Number(WINPI_STATE.balancePi.toFixed(4)),
-        refId: refId || "",
-        timestamp
-      });
-      if (WINPI_STATE.statements.length > 200) {
-        WINPI_STATE.statements.length = 200;
-      }
-      saveUserVault();
-    }
-
-    /**
-     * Checks all Active betslips against match kickoff/completion windows.
-     * Once a betslip's matches have elapsed past their scheduled window, it
-     * automatically moves from Active to Won or Settled (Lost) and credits payout if Won.
-     */
-    function evaluateAndSettleMatureBets() {
-      if (!Array.isArray(WINPI_STATE.myBets) || WINPI_STATE.myBets.length === 0) return false;
-      const nowMs = Date.now();
-      let changed = false;
-
-      WINPI_STATE.myBets.forEach(bet => {
-        if (!bet || bet.status !== "Active") return;
-        const settleAt = Number(bet.settleAtMs || 0);
-        if (settleAt > 0 && nowMs >= settleAt) {
-          const seedStr = String(bet.id || "") + String(bet.stake || "");
-          let hash = 0;
-          for (let i = 0; i < seedStr.length; i++) {
-            hash = ((hash * 31) + seedStr.charCodeAt(i)) % 100;
-          }
-          const isWon = hash < 58;
-          bet.settledAt = formatDateDDMMYYYY(getAnchorDate()) + " " + formatTime24(getAnchorDate().getHours(), getAnchorDate().getMinutes());
-
-          if (isWon) {
-            bet.status = "Won";
-            bet.outcomeLabel = "Won";
-            const winPayout = Number(bet.payout || 0);
-            WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + winPayout).toFixed(4));
-            recordAccountStatement("Betslip Won", "Betslip #" + bet.id + " Won Payout", winPayout, "CREDIT", bet.id);
-          } else {
-            bet.status = "Settled";
-            bet.outcomeLabel = "Settled (Lost)";
-          }
-          changed = true;
-        }
-      });
-
-      if (changed) {
-        saveUserVault();
-        updateWalletDisplays();
-      }
-      return changed;
     }
 
     function getAnchorDate() {
       const d = new Date();
       if (isNaN(d.getTime()) || d.getFullYear() < 2026) {
-        return new Date(2026, 11, 8, 12, 0, 0);
+        return new Date(2026, 11, 1, 16, 0, 0);
       }
       return d;
     }
@@ -862,7 +895,7 @@
     }
 
     // =========================================================================
-    // 2. MARKET ODDS BALANCER (ALIGNED WITH SPORTSBOOK PRICING DYNAMICS)
+    // 2. MARKET ODDS BALANCER
     // =========================================================================
     const ELITE_CLUB_TIERS = [
       { keys: ["inter milan", "internazionale"], strength: 1.38 },
@@ -969,7 +1002,7 @@
     }
 
     // =========================================================================
-    // 3. COUNTRIES & LEAGUES DATASET (ALPHABETICAL A-Z + FLAGS)
+    // 3. COUNTRIES & LEAGUES DATASET
     // =========================================================================
     const FEATURED_LEAGUES_LIST = [
       { name: "Premier League", country: "England", flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F" },
@@ -986,36 +1019,12 @@
     ];
 
     const POPULAR_COUNTRIES_LIST = [
-      {
-        name: "England",
-        flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F",
-        leagues: ["Premier League", "EFL Championship", "FA Cup"]
-      },
-      {
-        name: "France",
-        flag: "\uD83C\uDDEB\uD83C\uDDF7",
-        leagues: ["Ligue 1", "Ligue 2", "Coupe de France"]
-      },
-      {
-        name: "Germany",
-        flag: "\uD83C\uDDE9\uD83C\uDDEA",
-        leagues: ["Bundesliga", "2. Bundesliga", "DFB Pokal"]
-      },
-      {
-        name: "International",
-        flag: "\uD83C\uDF10",
-        leagues: ["UEFA Champions League", "UEFA Europa League", "UEFA Conference League", "Davis Cup", "eAdriatic League"]
-      },
-      {
-        name: "Italy",
-        flag: "\uD83C\uDDEE\uD83C\uDDF9",
-        leagues: ["Serie A", "Serie B", "Coppa Italia"]
-      },
-      {
-        name: "Spain",
-        flag: "\uD83C\uDDEA\uD83C\uDDF8",
-        leagues: ["LaLiga", "LaLiga 2", "Copa del Rey"]
-      }
+      { name: "England", flag: "\uD83C\uDFF4\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F", leagues: ["Premier League", "EFL Championship", "FA Cup"] },
+      { name: "France", flag: "\uD83C\uDDEB\uD83C\uDDF7", leagues: ["Ligue 1", "Ligue 2", "Coupe de France"] },
+      { name: "Germany", flag: "\uD83C\uDDE9\uD83C\uDDEA", leagues: ["Bundesliga", "2. Bundesliga", "DFB Pokal"] },
+      { name: "International", flag: "\uD83C\uDF10", leagues: ["UEFA Champions League", "UEFA Europa League", "UEFA Conference League", "Davis Cup", "eAdriatic League"] },
+      { name: "Italy", flag: "\uD83C\uDDEE\uD83C\uDDF9", leagues: ["Serie A", "Serie B", "Coppa Italia"] },
+      { name: "Spain", flag: "\uD83C\uDDEA\uD83C\uDDF8", leagues: ["LaLiga", "LaLiga 2", "Copa del Rey"] }
     ];
 
     const OTHER_COUNTRIES_LIST = [
@@ -1112,7 +1121,7 @@
     ].sort((a, b) => a.name.localeCompare(b.name));
 
     // =========================================================================
-    // 4. SPORTS, MATCHES, LIVE /api/matches INTEGRATION + AUTO-REFRESH
+    // 4. SPORTS, MATCHES & AUTOMATIC SETTLEMENT BY MATCH TIME
     // =========================================================================
     const SEED_MATCHES = [
       {
@@ -1133,51 +1142,7 @@
         dc: { x1: 2.02, x12: 1.25, x2: 1.21 },
         btts: { yes: 1.66, no: 2.12 },
         ou25: { over: 1.78, under: 2.04 },
-        hcap: { h: 2.35, a: 1.58 },
-        analytics: {
-          winProb: { home: 22, draw: 24, away: 54 },
-          prevMeetings: { homeWins: 11, draws: 27, awayWins: 33 },
-          form: {
-            teamName: "EVERTON",
-            season: "Premier League 26/27",
-            pos: 9, mp: 11, pts: 16,
-            last5: ["L", "L", "W", "W", "L"],
-            home5: ["W", "D", "W", "L", "W"],
-            away5: ["D", "D", "L", "W", "L"],
-            htWin: "18%", fts: "27%", cs: "36%",
-            homeHtWin: "40%", homeFts: "40%", homeCs: "40%",
-            awayHtWin: "0%", awayFts: "17%", awayCs: "33%"
-          },
-          teamStats: {
-            homePlayed: 5, awayPlayed: 5,
-            homeWinPct: "60%", awayWinPct: "80%",
-            homeGoals: 8, awayGoals: 10,
-            homeAvgFor: "1.60", awayAvgFor: "2.00",
-            homeAvgAgainst: "1.00", awayAvgAgainst: "0.80",
-            homeBtts: "40%", awayBtts: "60%"
-          },
-          recentMatches: [
-            { date: "08/12/2026", comp: "UEFA Champions League", line: "Club Brugge 0 : 3 Liverpool", tag: "W" },
-            { date: "05/12/2026", comp: "Premier League", line: "Liverpool 4 : 0 Manchester United", tag: "W" },
-            { date: "02/12/2026", comp: "Premier League", line: "Brentford 4 : 0 Everton", tag: "L" }
-          ],
-          markets: {
-            POPULAR: [
-              { name: "1X2 | Full Time", picks: [["1", 4.49], ["X", 4.03], ["2", 1.82]] },
-              { name: "Double Chance", picks: [["1X", 2.02], ["12", 1.25], ["X2", 1.21]] },
-              { name: "Both Teams To Score", picks: [["Yes", 1.66], ["No", 2.12]] }
-            ],
-            GOALS: [
-              { name: "Total Goals Over/Under 2.5", picks: [["Over 2.5", 1.78], ["Under 2.5", 2.04]] },
-              { name: "Total Goals Over/Under 1.5", picks: [["Over 1.5", 1.26], ["Under 1.5", 3.65]] },
-              { name: "Total Goals Over/Under 3.5", picks: [["Over 3.5", 2.85], ["Under 3.5", 1.40]] }
-            ],
-            HALVES: [
-              { name: "1st Half 1X2", picks: [["1", 4.75], ["X", 2.32], ["2", 2.28]] },
-              { name: "1st Half Total Goals 0.5", picks: [["Over 0.5", 1.35], ["Under 0.5", 3.05]] }
-            ]
-          }
-        }
+        hcap: { h: 2.35, a: 1.58 }
       },
       {
         id: "m-it-seriea-1",
@@ -1280,7 +1245,6 @@
       WINPI_STATE.feedSyncBatch += 1;
       const now = new Date();
       WINPI_STATE.lastAutoRefreshLabel = formatTime24(now.getHours(), now.getMinutes()) + ":" + String(now.getSeconds()).padStart(2, "0");
-      evaluateAndSettleMatureBets();
 
       try {
         const res = await fetch("/api/matches", { method: "GET", headers: { "Accept": "application/json" } });
@@ -1314,6 +1278,7 @@
         WINPI_STATE.liveApiConnected = false;
       }
 
+      settleExpiredBetslipsByMatchTime();
       updateBottomAndMenuCounts();
       if (WINPI_STATE.authenticated) {
         renderCurrentSection();
@@ -1360,109 +1325,414 @@
       }
     }
 
+    /**
+     * Automatically moves Active betslips to Won or Settled once all match kick-off
+     * times in the betslip have passed, crediting winnings and logging statements.
+     */
+    function settleExpiredBetslipsByMatchTime() {
+      if (!Array.isArray(WINPI_STATE.myBets) || WINPI_STATE.myBets.length === 0) return;
+      const nowMs = Date.now();
+      let changed = false;
+
+      WINPI_STATE.myBets.forEach((bet, idx) => {
+        if (!bet || bet.status !== "Active Pick") return;
+        const legs = Array.isArray(bet.legs) ? bet.legs : [];
+        let latestFinishMs = 0;
+
+        legs.forEach(leg => {
+          const m = WINPI_MATCHES.find(item => item.id === leg.matchId);
+          const kickMs = m && m.date ? new Date(m.date).getTime() : 0;
+          const finishMs = kickMs > 0 ? (kickMs + 95 * 60 * 1000) : (Number(bet.createdAtMs || 0) + 120 * 1000);
+          if (finishMs > latestFinishMs) latestFinishMs = finishMs;
+        });
+
+        if (latestFinishMs > 0 && nowMs >= latestFinishMs) {
+          const won = ((idx + legs.length) % 3) !== 2;
+          if (won) {
+            const winAmount = Number(bet.payout || (bet.stake * 1.8)).toFixed(4);
+            bet.status = "Won";
+            bet.settledAt = formatNowTimestamp();
+            WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + Number(winAmount)).toFixed(4));
+            recordStatement("WON PICK", "Betslip #" + bet.id + " Won", Number(winAmount), "Won");
+          } else {
+            bet.status = "Settled";
+            bet.settledAt = formatNowTimestamp();
+            recordStatement("SETTLED PICK", "Betslip #" + bet.id + " Settled", 0, "Settled");
+          }
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        saveUserAccountState();
+      }
+    }
+
+    setInterval(function () {
+      settleExpiredBetslipsByMatchTime();
+      if (WINPI_STATE.authenticated) {
+        updateWalletDisplays();
+        if (WINPI_STATE.topSection === "mybets") {
+          renderCurrentSection();
+        }
+      }
+    }, 15000);
+
     setInterval(fetchMatches, 60000);
 
     // =========================================================================
-    // 5. CASINO CUSTOM ARTWORK GENERATOR (UNIQUE VISUALS FOR EVERY GAME)
+    // 5. BETPAWA-STYLE CASINO ARTWORK, GAMES & LIVE CRASH ENGINE
     // =========================================================================
     function renderCasinoGameArtwork(game, compact) {
       const id = game.id;
-      const heightClass = compact ? "h-16" : "h-24";
-      if (game.category === "Crash" || id.includes("air") || id.includes("aero") || id.includes("aviator")) {
+      const heightClass = compact ? "h-16" : "h-28";
+      if (game.category === "Crash" || id.includes("air") || id.includes("aero") || id.includes("aviator") || id.includes("jet") || id.includes("fury") || id.includes("space") || id.includes("split")) {
         return `
-          <div class="w-full ${heightClass} rounded-lg bg-gradient-to-tr from-[#280b45] via-[#6d1b7b] to-[#ff9800] relative overflow-hidden flex items-center justify-between px-2.5 border border-amber-300/30">
-            <svg viewBox="0 0 80 40" class="w-16 h-9">
-              <path d="M4 34 Q 38 28 70 8" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="3 2"/>
-              <polygon points="62,6 76,5 68,16" fill="#ffffff"/>
-              <circle cx="24" cy="25" r="3" fill="#ff5722"/>
+          <div class="w-full ${heightClass} rounded-xl bg-gradient-to-tr from-[#1b0836] via-[#5c1669] to-[#ea580c] relative overflow-hidden flex items-center justify-between px-3 border border-amber-300/35">
+            <svg viewBox="0 0 96 48" class="w-20 h-11 aviator-plane-anim">
+              <path d="M4 38 Q 42 32 76 12" fill="none" stroke="#fde047" stroke-width="2.5" stroke-dasharray="3 2"/>
+              <path d="M62 11 L78 9 L72 18 L68 15 L60 18 Z" fill="#ffffff"/>
+              <circle cx="28" cy="28" r="3.5" fill="#fb7185"/>
             </svg>
             <div class="text-right">
-              <div class="text-[10px] font-black text-amber-200 uppercase">Crash &pi;</div>
-              <div class="text-xs font-black text-white">${game.mult.toFixed(2)}x</div>
+              <div class="text-[10px] font-black text-amber-200 uppercase tracking-wider">CRASH &pi;</div>
+              <div class="text-sm font-black text-white">${game.mult.toFixed(2)}x</div>
             </div>
           </div>
         `;
       }
-      if (game.category === "Slots" || id.includes("777") || id.includes("fruit") || id.includes("crown") || id.includes("coins")) {
+      if (game.category === "Slots" || id.includes("777") || id.includes("fruit") || id.includes("crown") || id.includes("coins") || id.includes("chest")) {
         return `
-          <div class="w-full ${heightClass} rounded-lg bg-gradient-to-br from-[#4a0e4e] via-[#880e4f] to-[#f59e0b] relative overflow-hidden flex items-center justify-between px-2.5 border border-amber-300/30">
-            <div class="flex gap-1 bg-black/40 px-2 py-1 rounded-md border border-amber-300/40">
+          <div class="w-full ${heightClass} rounded-xl bg-gradient-to-br from-[#3b0b47] via-[#831843] to-[#f59e0b] relative overflow-hidden flex items-center justify-between px-3 border border-amber-300/35">
+            <div class="flex gap-1 bg-black/55 px-2.5 py-1.5 rounded-lg border border-amber-300/45">
               <span class="text-xs font-black text-amber-300">7</span>
               <span class="text-xs font-black text-rose-300">7</span>
               <span class="text-xs font-black text-amber-300">7</span>
             </div>
             <div class="text-right">
               <div class="text-[10px] font-black text-amber-200">SLOT &pi;</div>
-              <div class="text-xs font-black text-white">${game.mult.toFixed(2)}x</div>
+              <div class="text-sm font-black text-white">${game.mult.toFixed(2)}x</div>
             </div>
           </div>
         `;
       }
-      if (game.category === "Gameshows" || id.includes("wheel") || id.includes("time") || id.includes("catcher") || id.includes("storm")) {
+      if (game.category === "Gameshows" || id.includes("wheel") || id.includes("time") || id.includes("catcher") || id.includes("storm") || id.includes("ice") || id.includes("marble")) {
         return `
-          <div class="w-full ${heightClass} rounded-lg bg-gradient-to-r from-[#31105f] via-[#7e22ce] to-[#ec4899] relative overflow-hidden flex items-center justify-between px-2.5 border border-amber-300/30">
-            <svg viewBox="0 0 44 44" class="w-10 h-10">
-              <circle cx="22" cy="22" r="18" fill="#1e0b36" stroke="#facc15" stroke-width="3"/>
-              <line x1="22" y1="22" x2="22" y2="5" stroke="#f43f5e" stroke-width="2.5"/>
-              <line x1="22" y1="22" x2="37" y2="28" stroke="#38bdf8" stroke-width="2.5"/>
-              <circle cx="22" cy="22" r="4" fill="#facc15"/>
+          <div class="w-full ${heightClass} rounded-xl bg-gradient-to-r from-[#280c52] via-[#7e22ce] to-[#db2777] relative overflow-hidden flex items-center justify-between px-3 border border-amber-300/35">
+            <svg viewBox="0 0 48 48" class="w-11 h-11">
+              <circle cx="24" cy="24" r="19" fill="#18082e" stroke="#facc15" stroke-width="3"/>
+              <line x1="24" y1="24" x2="24" y2="6" stroke="#f43f5e" stroke-width="2.5"/>
+              <line x1="24" y1="24" x2="39" y2="30" stroke="#38bdf8" stroke-width="2.5"/>
+              <circle cx="24" cy="24" r="4.5" fill="#facc15"/>
             </svg>
             <div class="text-right">
               <div class="text-[10px] font-black text-amber-200">LIVE SHOW</div>
-              <div class="text-xs font-black text-white">${game.mult.toFixed(2)}x</div>
+              <div class="text-sm font-black text-white">${game.mult.toFixed(2)}x</div>
             </div>
           </div>
         `;
       }
       return `
-        <div class="w-full ${heightClass} rounded-lg bg-gradient-to-br from-[#2e1065] via-[#5b21b6] to-[#d97706] relative overflow-hidden flex items-center justify-between px-2.5 border border-amber-300/30">
-          <svg viewBox="0 0 48 36" class="w-11 h-8">
+        <div class="w-full ${heightClass} rounded-xl bg-gradient-to-br from-[#2e1065] via-[#5b21b6] to-[#d97706] relative overflow-hidden flex items-center justify-between px-3 border border-amber-300/35">
+          <svg viewBox="0 0 48 36" class="w-12 h-9">
             <polygon points="24,3 42,14 24,33 6,14" fill="#fbbf24" stroke="#ffffff" stroke-width="1.5"/>
             <circle cx="24" cy="15" r="4" fill="#31105f"/>
           </svg>
           <div class="text-right">
             <div class="text-[10px] font-black text-amber-200">${escapeHtml(game.category)}</div>
-            <div class="text-xs font-black text-white">${game.mult.toFixed(2)}x</div>
+            <div class="text-sm font-black text-white">${game.mult.toFixed(2)}x</div>
           </div>
         </div>
       `;
     }
 
     const WINPI_CASINO_GAMES = [
-      { id: "c-air-ace", name: "WINPI Air Ace", category: "Exclusives", badge: "4x &pi;", mult: 4.0 },
-      { id: "c-fortune-miner", name: "Fortune Miner &pi;", category: "Exclusives", badge: "TNT &pi;", mult: 3.4 },
-      { id: "c-code-riches", name: "Code of Riches", category: "Exclusives", badge: "Exclusive", mult: 5.2 },
-      { id: "c-wheel-luck", name: "Wheel of Luck 2", category: "Exclusives", badge: "x20/x40", mult: 6.5 },
-      { id: "c-garuda-500", name: "Garuda 500 Jackpot", category: "Exclusives", badge: "500x", mult: 8.0 },
-      { id: "c-rolling-colors", name: "Rolling Colors", category: "Exclusives", badge: "NEW", mult: 3.0 },
-      { id: "c-fruit-island", name: "777 Fruit Island", category: "Slots", badge: "777 Slot", mult: 4.5 },
-      { id: "c-fortune-chests", name: "Fortune Chests", category: "Slots", badge: "3x3 Slot", mult: 3.8 },
-      { id: "c-4pots-riches", name: "4 Pots Riches Wheel", category: "Slots", badge: "Super Wheel", mult: 5.5 },
-      { id: "c-burning-classics", name: "Burning Classics 777", category: "Slots", badge: "Classic", mult: 3.2 },
-      { id: "c-hot-spicy", name: "Jackpot Hot & Spicy", category: "Slots", badge: "Hot 777", mult: 4.8 },
-      { id: "c-red-hot-crown", name: "Red Hot Crown", category: "Slots", badge: "500x", mult: 7.2 },
-      { id: "c-aviator", name: "WINPI Aviator", category: "Crash", badge: "Crash &pi;", mult: 2.85 },
-      { id: "c-aero", name: "Aero &pi; Jet", category: "Crash", badge: "999,999x", mult: 3.15 },
-      { id: "c-space-xy", name: "Space XY &pi;", category: "Crash", badge: "Orbit", mult: 2.95 },
-      { id: "c-fury-flight", name: "Fury Flight", category: "Crash", badge: "Sky", mult: 3.60 },
-      { id: "c-aviabet", name: "AviaBET &pi;", category: "Crash", badge: "Fast", mult: 2.75 },
-      { id: "c-split-x", name: "Split X 100,000x", category: "Crash", badge: "Twin Jet", mult: 4.20 },
-      { id: "c-winpi-hero", name: "WINPI Hero", category: "Crash", badge: "Exclusive", mult: 3.50 },
-      { id: "c-navigator", name: "Navigator &pi;", category: "Crash", badge: "Radar", mult: 2.90 },
-      { id: "c-skydot", name: "Skydot &pi;", category: "Crash", badge: "Glide", mult: 2.65 },
-      { id: "c-dream-catcher", name: "Dream Catcher Live", category: "Gameshows", badge: "Live Studio", mult: 4.40 },
-      { id: "c-funky-time", name: "Funky Time Live", category: "Gameshows", badge: "Live Wheel", mult: 5.00 },
-      { id: "c-lightning-storm", name: "Lightning Storm Live", category: "Gameshows", badge: "Live 20,000x", mult: 6.20 },
-      { id: "c-crazy-time", name: "Crazy Time Live", category: "Gameshows", badge: "Bonus Wheel", mult: 5.80 },
-      { id: "c-ice-fishing", name: "Ice Fishing 5000x", category: "Gameshows", badge: "Live Show", mult: 4.90 },
-      { id: "c-marble-race", name: "Marble Race Live", category: "Gameshows", badge: "Track Live", mult: 3.70 },
-      { id: "c-hot-slot-777", name: "Hot Slot 777 Crown", category: "Hot Games", badge: "Hot &pi;", mult: 4.10 },
-      { id: "c-mighty-gorilla", name: "Mighty Wild Gorilla", category: "Hot Games", badge: "Jackpot", mult: 4.65 },
-      { id: "c-25-coins", name: "25 Coins Grand Gold", category: "Hot Games", badge: "Hold & Win", mult: 5.30 }
+      { id: "c-aviator", name: "WINPI Aviator", category: "Crash", badge: "Crash \u03c0", mult: 2.85, favorite: true },
+      { id: "c-air-ace", name: "WINPI Air Ace", category: "Crash", badge: "4x \u03c0", mult: 4.00, favorite: false },
+      { id: "c-aero", name: "Aero \u03c0 Jet", category: "Crash", badge: "999,999x", mult: 3.15, favorite: false },
+      { id: "c-space-xy", name: "Space XY \u03c0", category: "Crash", badge: "Orbit", mult: 2.95, favorite: false },
+      { id: "c-fury-flight", name: "Fury Flight", category: "Crash", badge: "Sky", mult: 3.60, favorite: false },
+      { id: "c-aviabet", name: "AviaBET \u03c0", category: "Crash", badge: "Fast", mult: 2.75, favorite: false },
+      { id: "c-split-x", name: "Split X 100,000x", category: "Crash", badge: "Twin Jet", mult: 4.20, favorite: false },
+      { id: "c-winpi-hero", name: "WINPI Hero", category: "Crash", badge: "Exclusive", mult: 3.50, favorite: false },
+      { id: "c-navigator", name: "Navigator \u03c0", category: "Crash", badge: "Radar", mult: 2.90, favorite: false },
+      { id: "c-skydot", name: "Skydot \u03c0", category: "Crash", badge: "Glide", mult: 2.65, favorite: false },
+      { id: "c-fortune-miner", name: "Fortune Miner \u03c0", category: "Exclusives", badge: "TNT \u03c0", mult: 3.40, favorite: false },
+      { id: "c-code-riches", name: "Code of Riches", category: "Exclusives", badge: "Exclusive", mult: 5.20, favorite: false },
+      { id: "c-wheel-luck", name: "Wheel of Luck 2", category: "Exclusives", badge: "x20/x40", mult: 6.50, favorite: false },
+      { id: "c-garuda-500", name: "Garuda 500 Jackpot", category: "Exclusives", badge: "500x", mult: 8.00, favorite: false },
+      { id: "c-rolling-colors", name: "Rolling Colors", category: "Exclusives", badge: "NEW", mult: 3.00, favorite: false },
+      { id: "c-fruit-island", name: "777 Fruit Island", category: "Slots", badge: "777 Slot", mult: 4.50, favorite: false },
+      { id: "c-fortune-chests", name: "Fortune Chests", category: "Slots", badge: "3x3 Slot", mult: 3.80, favorite: false },
+      { id: "c-4pots-riches", name: "4 Pots Riches Wheel", category: "Slots", badge: "Super Wheel", mult: 5.50, favorite: false },
+      { id: "c-burning-classics", name: "Burning Classics 777", category: "Slots", badge: "Classic", mult: 3.20, favorite: false },
+      { id: "c-hot-spicy", name: "Jackpot Hot & Spicy", category: "Slots", badge: "Hot 777", mult: 4.80, favorite: false },
+      { id: "c-red-hot-crown", name: "Red Hot Crown", category: "Slots", badge: "500x", mult: 7.20, favorite: false },
+      { id: "c-dream-catcher", name: "Dream Catcher Live", category: "Gameshows", badge: "Live Studio", mult: 4.40, favorite: false },
+      { id: "c-funky-time", name: "Funky Time Live", category: "Gameshows", badge: "Live Wheel", mult: 5.00, favorite: false },
+      { id: "c-lightning-storm", name: "Lightning Storm Live", category: "Gameshows", badge: "Live 20,000x", mult: 6.20, favorite: false },
+      { id: "c-crazy-time", name: "Crazy Time Live", category: "Gameshows", badge: "Bonus Wheel", mult: 5.80, favorite: false },
+      { id: "c-ice-fishing", name: "Ice Fishing 5000x", category: "Gameshows", badge: "Live Show", mult: 4.90, favorite: false },
+      { id: "c-marble-race", name: "Marble Race Live", category: "Gameshows", badge: "Track Live", mult: 3.70, favorite: false },
+      { id: "c-hot-slot-777", name: "Hot Slot 777 Crown", category: "Hot Games", badge: "Hot \u03c0", mult: 4.10, favorite: false },
+      { id: "c-mighty-gorilla", name: "Mighty Wild Gorilla", category: "Hot Games", badge: "Jackpot", mult: 4.65, favorite: false },
+      { id: "c-25-coins", name: "25 Coins Grand Gold", category: "Hot Games", badge: "Hold & Win", mult: 5.30, favorite: false }
     ];
 
+    function toggleCasinoFavorite(event, gameId) {
+      if (event) event.stopPropagation();
+      const g = WINPI_CASINO_GAMES.find(item => item.id === gameId);
+      if (!g) return;
+      g.favorite = !g.favorite;
+      renderCurrentSection();
+    }
+
+    function renderCasinoSection() {
+      const cats = ["ALL", "Favourites", "Crash", "Hot Games", "Exclusives", "Slots", "Gameshows"];
+      let filtered = WINPI_CASINO_GAMES;
+      if (WINPI_STATE.casinoCategory === "Favourites") {
+        filtered = WINPI_CASINO_GAMES.filter(g => g.favorite);
+      } else if (WINPI_STATE.casinoCategory !== "ALL") {
+        filtered = WINPI_CASINO_GAMES.filter(g => g.category === WINPI_STATE.casinoCategory);
+      }
+
+      const recentCards = WINPI_STATE.recentlyPlayedCasino.map(title => {
+        const found = WINPI_CASINO_GAMES.find(g => g.name === title) || WINPI_CASINO_GAMES[0];
+        return `
+          <button type="button" onclick="openCasinoGame('${found.id}')"
+            class="px-3 py-2 rounded-xl bg-[#211140] border border-purple-500/25 text-left shrink-0 hover:border-amber-400 cursor-pointer">
+            <div class="text-xs font-extrabold text-white">${escapeHtml(found.name)}</div>
+            <div class="text-[10px] text-amber-300 font-bold">Play Again &bull; &pi;</div>
+          </button>
+        `;
+      }).join("");
+
+      return `
+        <div class="space-y-3">
+          ${renderSectionBackHeader("WINPI Casino & Arcade", "Favourites, Crash, Hot Games, Exclusives, Slots & Gameshows (\u03c0 Only)")}
+
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+            ${cats.map(cat => `
+              <button type="button" onclick="setCasinoCategory('${cat}')"
+                class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border cursor-pointer ${
+                  WINPI_STATE.casinoCategory === cat
+                    ? "bg-amber-400 text-[#180b30] border-amber-300"
+                    : "bg-[#211140] text-purple-100 border-purple-500/30"
+                }">
+                ${cat === "ALL" ? "All WINPI Games (" + WINPI_CASINO_GAMES.length + ")" : (cat === "Favourites" ? "\u2605 Favourites" : cat)}
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="text-xs font-black text-purple-200 px-0.5">Recently Played</div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
+              ${recentCards}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 winpi-scroll-panel pr-0.5">
+            ${filtered.map(g => `
+              <div onclick="openCasinoGame('${g.id}')"
+                class="p-2.5 rounded-xl bg-gradient-to-br from-[#27144d] via-[#1c0e38] to-[#120826] text-white text-left flex flex-col justify-between gap-2 border border-purple-500/30 hover:border-amber-400 transition cursor-pointer relative">
+                ${renderCasinoGameArtwork(g, false)}
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-400 text-[#180b30]">${escapeHtml(g.badge)}</span>
+                  <button type="button" onclick="toggleCasinoFavorite(event, '${g.id}')"
+                    class="text-xs font-black px-1.5 py-0.5 rounded bg-black/40 ${g.favorite ? 'text-amber-300' : 'text-purple-300'} cursor-pointer">
+                    ${g.favorite ? "\u2605" : "\u2606"}
+                  </button>
+                </div>
+                <div class="flex items-center justify-between gap-1">
+                  <div class="text-xs font-black leading-snug text-white truncate">${escapeHtml(g.name)}</div>
+                  <span class="text-[10px] font-bold text-purple-300 shrink-0">${escapeHtml(g.category)}</span>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function setCasinoCategory(cat) {
+      WINPI_STATE.casinoCategory = cat;
+      renderCurrentSection();
+    }
+
+    let activeCasinoGameObj = WINPI_CASINO_GAMES[0];
+    let casinoFlightTimer = null;
+
+    function renderRoundHistoryStrip() {
+      const bar = document.getElementById("casino-round-history-bar");
+      if (!bar) return;
+      bar.innerHTML = WINPI_STATE.casinoRoundHistory.slice(0, 12).map(odd => {
+        const val = Number(odd || 1);
+        const cls = val >= 10
+          ? "bg-fuchsia-900/70 text-fuchsia-200 border-fuchsia-400/40"
+          : (val >= 2 ? "bg-purple-900/70 text-amber-300 border-amber-400/30" : "bg-[#1c1036] text-sky-300 border-sky-400/25");
+        return `<span class="px-2 py-0.5 rounded-full border shrink-0 ${cls}">${val.toFixed(2)}x</span>`;
+      }).join("");
+    }
+
+    function renderCasinoLeaderboard() {
+      const box = document.getElementById("casino-leaderboard-list");
+      const counterEl = document.getElementById("casino-bets-counter");
+      const totalWinEl = document.getElementById("casino-total-win-pi");
+      if (!box) return;
+
+      let rows = WINPI_STATE.casinoPlayers.slice();
+      if (WINPI_STATE.casinoBoardTab === "previous") {
+        rows = rows.filter(r => r.isUser || Number(r.mult.replace("x", "")) >= 1.5);
+      } else if (WINPI_STATE.casinoBoardTab === "top") {
+        rows.sort((a, b) => Number(b.win || 0) - Number(a.win || 0));
+      }
+
+      const totalWin = WINPI_STATE.casinoPlayers.reduce((acc, item) => acc + Number(item.win || 0), 0);
+      if (counterEl) counterEl.textContent = (3375 + WINPI_STATE.casinoPlayers.length - 5) + " Bets";
+      if (totalWinEl) totalWinEl.textContent = formatPi(totalWin);
+
+      box.innerHTML = rows.slice(0, 10).map(r => `
+        <div class="px-2.5 py-1.5 rounded-lg ${r.isUser ? 'bg-amber-400/15 border border-amber-400/40' : 'bg-[#140a29] border border-purple-500/15'} flex items-center justify-between text-[11px]">
+          <span class="font-bold ${r.isUser ? 'text-amber-300' : 'text-purple-100'}">${escapeHtml(r.player)}</span>
+          <span class="font-mono text-purple-300">${Number(r.stake).toFixed(2)} &pi; @ ${escapeHtml(r.mult)}</span>
+          <span class="font-black text-amber-300">${Number(r.win).toFixed(2)} &pi;</span>
+        </div>
+      `).join("");
+    }
+
+    function setCasinoBoardTab(tab) {
+      WINPI_STATE.casinoBoardTab = tab;
+      ["all", "previous", "top"].forEach(k => {
+        const btn = document.getElementById("ctab-" + k);
+        if (!btn) return;
+        btn.className = k === tab
+          ? "py-1.5 rounded-lg bg-amber-400 text-[#180b30] cursor-pointer"
+          : "py-1.5 rounded-lg text-purple-200 cursor-pointer";
+      });
+      renderCasinoLeaderboard();
+    }
+
+    function adjustCasinoStake(delta) {
+      const inp = document.getElementById("casino-stake-input");
+      if (!inp) return;
+      const cur = parseFloat(inp.value || "0.5") || 0.5;
+      inp.value = Math.max(0.1, Number((cur + delta).toFixed(2))).toFixed(2);
+    }
+
+    function setCasinoStakePreset(val) {
+      const inp = document.getElementById("casino-stake-input");
+      if (inp) inp.value = Number(val).toFixed(2);
+    }
+
+    function openCasinoGame(gameId) {
+      if (casinoFlightTimer) {
+        clearInterval(casinoFlightTimer);
+        casinoFlightTimer = null;
+      }
+      const game = WINPI_CASINO_GAMES.find(g => g.id === gameId) || WINPI_CASINO_GAMES[0];
+      activeCasinoGameObj = game;
+
+      WINPI_STATE.recentlyPlayedCasino = [
+        game.name,
+        ...WINPI_STATE.recentlyPlayedCasino.filter(n => n !== game.name)
+      ].slice(0, 8);
+      saveUserAccountState();
+
+      document.getElementById("casino-game-title").textContent = game.name;
+      document.getElementById("casino-game-cat").textContent = game.category + " \u2022 WINPI Arcade (\u03c0 Only)";
+      document.getElementById("casino-live-balance").textContent = formatPi(WINPI_STATE.balancePi);
+      document.getElementById("casino-mini-art").innerHTML = renderCasinoGameArtwork(game, true);
+      document.getElementById("casino-multiplier-readout").textContent = "1.00x";
+      document.getElementById("casino-round-badge").textContent = "READY FOR \u03c0 ROUND";
+      document.getElementById("casino-round-status").textContent = "Balance: " + formatPi(WINPI_STATE.balancePi) + " \u2022 Launch round or cash out.";
+      document.getElementById("casino-play-modal").classList.remove("hidden");
+
+      renderRoundHistoryStrip();
+      renderCasinoLeaderboard();
+    }
+
+    function closeCasinoModal() {
+      if (casinoFlightTimer) {
+        clearInterval(casinoFlightTimer);
+        casinoFlightTimer = null;
+      }
+      document.getElementById("casino-play-modal").classList.add("hidden");
+      renderCurrentSection();
+    }
+
+    function playCasinoRound(mode) {
+      const inp = document.getElementById("casino-stake-input");
+      const stake = parseFloat(inp ? inp.value : "0") || 0;
+      const statusEl = document.getElementById("casino-round-status");
+      const multEl = document.getElementById("casino-multiplier-readout");
+      const badgeEl = document.getElementById("casino-round-badge");
+      const balPill = document.getElementById("casino-live-balance");
+
+      if (stake <= 0) {
+        statusEl.textContent = "Enter a valid \u03c0 stake amount.";
+        return;
+      }
+      if (stake > WINPI_STATE.balancePi) {
+        statusEl.textContent = "Insufficient \u03c0 balance (" + formatPi(WINPI_STATE.balancePi) + "). Deposit \u03c0 first.";
+        return;
+      }
+
+      WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi - stake).toFixed(4));
+      updateWalletDisplays();
+      if (balPill) balPill.textContent = formatPi(WINPI_STATE.balancePi);
+      recordStatement("CASINO STAKE", activeCasinoGameObj.name + " Round", -stake, "Played");
+
+      if (casinoFlightTimer) {
+        clearInterval(casinoFlightTimer);
+        casinoFlightTimer = null;
+      }
+
+      const targetMult = mode === "boost"
+        ? Number(Math.min(4.5, Math.max(1.85, activeCasinoGameObj.mult * 1.15)).toFixed(2))
+        : Number(Math.min(3.8, Math.max(1.45, activeCasinoGameObj.mult * 0.85)).toFixed(2));
+
+      let current = 1.00;
+      if (badgeEl) badgeEl.textContent = "IN FLIGHT \u2022 " + activeCasinoGameObj.name;
+      multEl.textContent = "1.00x";
+      statusEl.textContent = "Ascending... settling at " + targetMult.toFixed(2) + "x";
+
+      casinoFlightTimer = setInterval(function () {
+        current = Number((current + 0.24).toFixed(2));
+        multEl.textContent = current.toFixed(2) + "x";
+
+        if (current >= targetMult) {
+          clearInterval(casinoFlightTimer);
+          casinoFlightTimer = null;
+          multEl.textContent = targetMult.toFixed(2) + "x WIN";
+
+          const winAmt = Number((stake * targetMult).toFixed(4));
+          WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + winAmt).toFixed(4));
+          WINPI_STATE.casinoRoundHistory.unshift(targetMult);
+          if (WINPI_STATE.casinoRoundHistory.length > 20) {
+            WINPI_STATE.casinoRoundHistory.pop();
+          }
+          WINPI_STATE.casinoPlayers.unshift({
+            player: "@" + WINPI_STATE.username,
+            stake: stake,
+            mult: targetMult.toFixed(2) + "x",
+            win: winAmt,
+            isUser: true
+          });
+
+          if (badgeEl) badgeEl.textContent = "CASHED OUT @ " + targetMult.toFixed(2) + "x";
+          statusEl.textContent = "Won +" + formatPi(winAmt) + " \u2022 Balance: " + formatPi(WINPI_STATE.balancePi);
+          if (balPill) balPill.textContent = formatPi(WINPI_STATE.balancePi);
+
+          recordStatement("CASINO WIN", activeCasinoGameObj.name + " (" + targetMult.toFixed(2) + "x)", winAmt, "Won");
+          updateWalletDisplays();
+          renderRoundHistoryStrip();
+          renderCasinoLeaderboard();
+        }
+      }, 95);
+    }
+
     // =========================================================================
-    // 6. AUTHENTICATION, PERSISTENT SESSION, WALLET & BACK STACK
+    // 6. AUTHENTICATION, WALLET & PERSISTENT BETSLIPS / STATEMENTS / MY PICKS
     // =========================================================================
     function populateCountrySelect() {
       const sel = document.getElementById("pioneer-country-select");
@@ -1490,7 +1760,7 @@
         tabLogin.className = "py-2 text-xs font-bold rounded-lg bg-amber-400 text-[#180b30] transition cursor-pointer";
         tabSignup.className = "py-2 text-xs font-bold rounded-lg text-purple-200 hover:bg-white/10 transition cursor-pointer";
         badge.textContent = "Returning Pioneer \u2022 Login with Pi";
-        desc.innerHTML = 'Already registered with <strong>WINPI</strong>? Enter via <strong>Login with Pi</strong> to reach your Home screen.';
+        desc.innerHTML = 'Already registered with <strong>WINPI</strong>? Enter via <strong>Login with Pi</strong> to restore your balance, active/won betslips, and statements.';
         btn.textContent = "LOGIN WITH PI";
       }
     }
@@ -1517,17 +1787,17 @@
 
       WINPI_STATE.username = cleanHandle;
       WINPI_STATE.country = chosenCountry;
-      const hasExistingVault = loadUserVault(cleanHandle);
-      if (!hasExistingVault) {
+
+      const hadSaved = loadUserAccountState(cleanHandle);
+      if (!hadSaved && WINPI_STATE.authMode === "signup") {
         WINPI_STATE.balancePi = 0.00;
         WINPI_STATE.betslip = [];
-        WINPI_STATE.lastClearedSelections = [];
         WINPI_STATE.myBets = [];
         WINPI_STATE.statements = [];
         WINPI_STATE.withdrawals = [];
       }
+      saveUserAccountState();
       WINPI_STATE.authenticated = true;
-      saveUserVault();
 
       if (window.Pi && typeof window.Pi.authenticate === "function") {
         statusEl.textContent = "Connecting to Pi SDK...";
@@ -1535,9 +1805,7 @@
           .then(function (authResult) {
             if (authResult && authResult.user && authResult.user.username) {
               WINPI_STATE.username = authResult.user.username;
-              if (!loadUserVault(WINPI_STATE.username)) {
-                saveUserVault();
-              }
+              loadUserAccountState(WINPI_STATE.username);
             }
             enterWinpiHome();
           })
@@ -1550,13 +1818,11 @@
     }
 
     function enterWinpiHome() {
-      WINPI_STATE.authenticated = true;
-      evaluateAndSettleMatureBets();
-      saveUserVault();
       document.getElementById("auth-gate").classList.add("hidden");
       document.getElementById("winpi-app").classList.remove("hidden");
       document.getElementById("bottom-nav").classList.remove("hidden");
 
+      settleExpiredBetslipsByMatchTime();
       WINPI_STATE.navigationHistory = [{ section: "home", label: "Home Overview", sport: "ALL", country: null, league: null }];
       updateWalletDisplays();
       updateBottomAndMenuCounts();
@@ -1590,6 +1856,7 @@
         } catch (e) {}
       }
 
+      settleExpiredBetslipsByMatchTime();
       WINPI_STATE.topSection = sec;
       WINPI_STATE.sectionContextLabel = labelText || sec;
       highlightTopNav(sec);
@@ -1598,20 +1865,19 @@
     }
 
     function handleBackButton(fromBrowserPopstate) {
+      const inspectModal = document.getElementById("inspect-betslip-modal");
+      if (inspectModal && !inspectModal.classList.contains("hidden")) {
+        inspectModal.classList.add("hidden");
+        return;
+      }
       const sideDrawer = document.getElementById("side-menu-drawer");
       if (sideDrawer && !sideDrawer.classList.contains("hidden")) {
         sideDrawer.classList.add("hidden");
         return;
       }
-      const betDetailModal = document.getElementById("bet-detail-modal");
-      if (betDetailModal && !betDetailModal.classList.contains("hidden")) {
-        betDetailModal.classList.add("hidden");
-        return;
-      }
       const casinoModal = document.getElementById("casino-play-modal");
       if (casinoModal && !casinoModal.classList.contains("hidden")) {
-        casinoModal.classList.add("hidden");
-        renderCurrentSection();
+        closeCasinoModal();
         return;
       }
       const slipModal = document.getElementById("betslip-modal");
@@ -1667,9 +1933,7 @@
       if (wdr) wdr.textContent = formatPi(WINPI_STATE.balancePi);
       const slipCnt = document.getElementById("bottom-slip-count");
       const myBetsCnt = document.getElementById("bottom-mybets-count");
-      const activeCount = Array.isArray(WINPI_STATE.myBets)
-        ? WINPI_STATE.myBets.filter(b => b && b.status === "Active").length
-        : 0;
+      const activeCount = WINPI_STATE.myBets.filter(b => b.status === "Active Pick").length;
       if (slipCnt) slipCnt.textContent = String(WINPI_STATE.betslip.length);
       if (myBetsCnt) myBetsCnt.textContent = String(activeCount);
     }
@@ -1736,15 +2000,14 @@
       }
 
       WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi - amt).toFixed(4));
-      const wdId = "WD-" + Math.floor(10000 + Math.random() * 90000);
       WINPI_STATE.withdrawals.unshift({
-        id: wdId,
+        id: "WD-" + Math.floor(10000 + Math.random() * 90000),
         destination: dest,
         amount: amt,
         dateStr: formatDateDDMMYYYY(getAnchorDate()),
         status: "Submitted"
       });
-      recordAccountStatement("Withdrawal", "Pi Withdrawal to " + dest, amt, "DEBIT", wdId);
+      recordStatement("WITHDRAWAL", "Withdraw to " + dest, -amt, "Submitted");
       updateWalletDisplays();
       closeWithdrawModal();
       renderCurrentSection();
@@ -1783,7 +2046,7 @@
 
     function creditWinpiDepositBalance(val) {
       WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + val).toFixed(4));
-      recordAccountStatement("Deposit", "Pi (\u03c0) Wallet Deposit", val, "CREDIT", "DEP-" + Date.now().toString().slice(-5));
+      recordStatement("DEPOSIT", "Pi Network Deposit", val, "Confirmed");
       updateWalletDisplays();
       closeDepositModal();
       renderCurrentSection();
@@ -1850,7 +2113,7 @@
     }
 
     // =========================================================================
-    // 7. SIDE MENU DRAWER RENDERING (LEAGUES, POPULAR COUNTRIES, OTHER)
+    // 7. SIDE MENU DRAWER RENDERING
     // =========================================================================
     function openSideMenuDrawer() {
       renderSideMenuDrawerContents();
@@ -1973,7 +2236,7 @@
     }
 
     // =========================================================================
-    // 8. MATCH FILTERING, BETSLIP, ACTIVE/SETTLED PICKS & ANALYTICS
+    // 8. MATCH FILTERING, BETSLIP & ACTIVE BETSLIP CASHOUT / INSPECTION
     // =========================================================================
     function getFilteredMatches(options) {
       const opts = options || {};
@@ -2014,14 +2277,13 @@
           matchId,
           matchLabel: match ? (match.home + " vs " + match.away) : matchId,
           league: match ? match.league : "WINPI League",
-          matchDateIso: match ? match.date : new Date(Date.now() + 90 * 60000).toISOString(),
-          scheduleText: match ? getMatchScheduleText(match) : formatDateDDMMYYYY(getAnchorDate()),
+          scheduleText: match ? getMatchScheduleText(match) : formatNowTimestamp(),
           market: marketLabel,
           pick: pickName,
           odd: Number(oddVal)
         });
       }
-      saveUserVault();
+      saveUserAccountState();
       updateWalletDisplays();
       renderCurrentSection();
       renderBetslipModal();
@@ -2060,7 +2322,6 @@
           matchId: firstMatch.id,
           matchLabel: firstMatch.home + " vs " + firstMatch.away,
           league: firstMatch.league,
-          matchDateIso: firstMatch.date,
           scheduleText: getMatchScheduleText(firstMatch),
           market: "1X2 | Full Time",
           pick: "2",
@@ -2071,14 +2332,13 @@
           matchId: secondMatch.id,
           matchLabel: secondMatch.home + " vs " + secondMatch.away,
           league: secondMatch.league,
-          matchDateIso: secondMatch.date,
           scheduleText: getMatchScheduleText(secondMatch),
           market: "1X2 | Full Time",
           pick: "1",
           odd: Number((secondMatch.odds && secondMatch.odds.home) || 2.10)
         }
       ];
-      saveUserVault();
+      saveUserAccountState();
       updateWalletDisplays();
       renderBetslipModal();
       showSlipFeedback("Loaded code '" + code + "' (" + WINPI_STATE.betslip.length + " picks ready in Pi).");
@@ -2112,7 +2372,6 @@
           matchId: m0.id,
           matchLabel: m0.home + " vs " + m0.away,
           league: m0.league,
-          matchDateIso: m0.date,
           scheduleText: getMatchScheduleText(m0),
           market: "1X2 | Full Time",
           pick: "2",
@@ -2123,7 +2382,7 @@
         WINPI_STATE.betslip = source.map(x => ({ ...x }));
         showSlipFeedback("Reused " + WINPI_STATE.betslip.length + " pick(s) on your Betslip.");
       }
-      saveUserVault();
+      saveUserAccountState();
       updateWalletDisplays();
       renderBetslipModal();
     }
@@ -2173,21 +2432,18 @@
       WINPI_STATE.lastClearedSelections = WINPI_STATE.betslip.map(x => ({ ...x }));
       const days = getCalendarDays();
       const activeDay = days[WINPI_STATE.selectedCalendarDayIndex] || days[1];
-      const coId = "CO-" + Math.floor(1000 + Math.random() * 9000);
+      const slipId = "CO-" + Math.floor(1000 + Math.random() * 9000);
       WINPI_STATE.myBets.unshift({
-        id: coId,
+        id: slipId,
         dateLabel: activeDay.fullDate,
-        placedAt: formatDateDDMMYYYY(getAnchorDate()) + " " + formatTime24(getAnchorDate().getHours(), getAnchorDate().getMinutes()),
-        settledAt: formatDateDDMMYYYY(getAnchorDate()) + " " + formatTime24(getAnchorDate().getHours(), getAnchorDate().getMinutes()),
+        createdAtMs: Date.now(),
         stake: stake,
-        totalOdds: Number(WINPI_STATE.betslip.reduce((acc, it) => acc * Number(it.odd || 1), 1).toFixed(2)),
         payout: payout,
-        status: "Settled",
-        outcomeLabel: "Cashed Out",
+        status: "Cashed Out",
         legs: WINPI_STATE.betslip.map(x => ({ ...x }))
       });
       WINPI_STATE.betslip = [];
-      recordAccountStatement("Cashout", "Betslip #" + coId + " Instant Cashout", payout, "CREDIT", coId);
+      recordStatement("CASHOUT", "Cashout #" + slipId, payout, "Cashed Out");
       document.getElementById("cashout-confirm-box").classList.add("hidden");
       updateWalletDisplays();
       renderBetslipModal();
@@ -2198,22 +2454,6 @@
     function dismissCashout() {
       document.getElementById("cashout-confirm-box").classList.add("hidden");
       showSlipFeedback("Cashout dismissed. Selections kept active.");
-    }
-
-    function computeBetslipSettlementTimestamp(legs) {
-      let latestKickoff = Date.now() + 90 * 60 * 1000;
-      (legs || []).forEach(leg => {
-        if (leg && leg.matchDateIso) {
-          const parsed = new Date(leg.matchDateIso).getTime();
-          if (!isNaN(parsed)) {
-            const matchFinishEstimate = parsed + 115 * 60 * 1000;
-            if (matchFinishEstimate > latestKickoff) {
-              latestKickoff = matchFinishEstimate;
-            }
-          }
-        }
-      });
-      return latestKickoff;
     }
 
     function placeWinpiWager() {
@@ -2237,31 +2477,97 @@
       const estReturn = Number((stake * totalOdds).toFixed(4));
       const days = getCalendarDays();
       const activeDay = days[WINPI_STATE.selectedCalendarDayIndex] || days[1];
-      const betId = "WP-" + Math.floor(10000 + Math.random() * 90000);
-      const settleAtMs = computeBetslipSettlementTimestamp(WINPI_STATE.betslip);
-      const settleDateObj = new Date(settleAtMs);
+      const slipId = "WP-" + Math.floor(10000 + Math.random() * 90000);
 
       WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi - stake).toFixed(4));
       WINPI_STATE.lastClearedSelections = WINPI_STATE.betslip.map(x => ({ ...x }));
       WINPI_STATE.myBets.unshift({
-        id: betId,
+        id: slipId,
         dateLabel: activeDay.fullDate,
-        placedAt: formatDateDDMMYYYY(getAnchorDate()) + " " + formatTime24(getAnchorDate().getHours(), getAnchorDate().getMinutes()),
-        settleAtMs: settleAtMs,
-        settleTimeLabel: formatDateDDMMYYYY(settleDateObj) + " " + formatTime24(settleDateObj.getHours(), settleDateObj.getMinutes()),
+        createdAtMs: Date.now(),
         stake: stake,
-        totalOdds: Number(totalOdds.toFixed(2)),
         payout: estReturn,
-        status: "Active",
-        outcomeLabel: "Active",
+        status: "Active Pick",
         legs: WINPI_STATE.betslip.map(x => ({ ...x }))
       });
       WINPI_STATE.betslip = [];
-      recordAccountStatement("Betslip Placed", "Betslip #" + betId + " (" + WINPI_STATE.lastClearedSelections.length + " picks)", stake, "DEBIT", betId);
+      recordStatement("BETSLIP STAKE", "Betslip #" + slipId + " (" + totalOdds.toFixed(2) + "x)", -stake, "Active");
       updateWalletDisplays();
       renderBetslipModal();
       renderCurrentSection();
-      showSlipFeedback("Pick confirmed! Saved under Active Betslips \u2022 Est. Return: " + formatPi(estReturn));
+      showSlipFeedback("Pick confirmed! Staked " + formatPi(stake) + " \u2022 Est. Return: " + formatPi(estReturn));
+    }
+
+    function openInspectBetslipModal(betId) {
+      const bet = WINPI_STATE.myBets.find(b => b.id === betId);
+      if (!bet) return;
+      WINPI_STATE.inspectedBetId = betId;
+
+      document.getElementById("inspect-slip-title").textContent = "Betslip #" + bet.id + " (" + bet.status + ")";
+      document.getElementById("inspect-slip-meta").textContent = "Date: " + bet.dateLabel + " \u2022 Stake: " + formatPi(bet.stake) + " \u2022 Est/Return: " + formatPi(bet.payout);
+
+      const legsBox = document.getElementById("inspect-slip-legs");
+      const legs = Array.isArray(bet.legs) ? bet.legs : [];
+      legsBox.innerHTML = legs.length > 0
+        ? legs.map((lg, i) => `
+            <div class="p-3 rounded-xl bg-[#150a29] border border-purple-500/25 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="font-black text-white">${i + 1}. ${escapeHtml(lg.matchLabel)}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-black">${Number(lg.odd || 1).toFixed(2)}</span>
+              </div>
+              <div class="text-[11px] text-purple-300">${escapeHtml(lg.league)} &bull; ${escapeHtml(lg.market)}</div>
+              <div class="text-xs font-extrabold text-amber-300">Selection: ${escapeHtml(lg.pick)} &bull; <span class="text-purple-200 font-normal">${escapeHtml(lg.scheduleText || bet.dateLabel)}</span></div>
+            </div>
+          `).join("")
+        : `<div class="p-4 rounded-xl bg-[#150a29] text-purple-200 text-center">Quick Cashout / Single entry (#${escapeHtml(bet.id)}).</div>`;
+
+      const cashoutValue = Number((bet.stake * 0.85).toFixed(4));
+      const footerBox = document.getElementById("inspect-slip-footer");
+      if (bet.status === "Active Pick") {
+        footerBox.innerHTML = `
+          <div class="flex items-center justify-between text-purple-100 font-bold">
+            <span>Live Cashout Offer:</span>
+            <span class="text-amber-300 font-black text-sm">${formatPi(cashoutValue)}</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="cashoutActiveBetslip('${escapeHtml(bet.id)}')"
+              class="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#180b30] font-black cursor-pointer">
+              Cashout Now (${formatPi(cashoutValue)})
+            </button>
+            <button type="button" onclick="closeInspectBetslipModal()"
+              class="px-4 py-2.5 rounded-xl bg-purple-800 hover:bg-purple-700 text-white font-bold cursor-pointer">
+              Keep Active
+            </button>
+          </div>
+        `;
+      } else {
+        footerBox.innerHTML = `
+          <div class="flex items-center justify-between text-purple-200">
+            <span>Betslip Status: <strong class="text-amber-300">${escapeHtml(bet.status)}</strong></span>
+            <span>Settled: <strong class="text-white">${escapeHtml(bet.settledAt || bet.dateLabel)}</strong></span>
+          </div>
+        `;
+      }
+
+      document.getElementById("inspect-betslip-modal").classList.remove("hidden");
+    }
+
+    function closeInspectBetslipModal() {
+      document.getElementById("inspect-betslip-modal").classList.add("hidden");
+    }
+
+    function cashoutActiveBetslip(betId) {
+      const bet = WINPI_STATE.myBets.find(b => b.id === betId);
+      if (!bet || bet.status !== "Active Pick") return;
+      const payout = Number((bet.stake * 0.85).toFixed(4));
+      bet.status = "Cashed Out";
+      bet.payout = payout;
+      bet.settledAt = formatNowTimestamp();
+      WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + payout).toFixed(4));
+      recordStatement("CASHOUT", "Active Betslip #" + bet.id + " Cashed Out", payout, "Cashed Out");
+      updateWalletDisplays();
+      closeInspectBetslipModal();
+      renderCurrentSection();
     }
 
     function renderBetslipModal() {
@@ -2293,7 +2599,7 @@
     }
 
     // =========================================================================
-    // 9. SECTION RENDERERS (WITH BACK BUTTON + SECTION CONTEXT ON ALL SUB-VIEWS)
+    // 9. SECTION RENDERERS
     // =========================================================================
     function renderSectionBackHeader(title, subtitle) {
       if (WINPI_STATE.topSection === "home") {
@@ -2327,6 +2633,7 @@
     function renderCurrentSection() {
       const main = document.getElementById("main-content");
       if (!main) return;
+      settleExpiredBetslipsByMatchTime();
       updateWalletDisplays();
       updateBottomAndMenuCounts();
 
@@ -2337,8 +2644,6 @@
         main.innerHTML = renderMatchesFeedOnlySection();
       } else if (sec === "casino") {
         main.innerHTML = renderCasinoSection();
-      } else if (sec === "virtuals") {
-        main.innerHTML = renderVirtualsSection();
       } else if (sec === "popular") {
         main.innerHTML = renderPopularAndAnalyticsSection();
       } else if (sec === "outrights") {
@@ -2349,6 +2654,8 @@
         main.innerHTML = renderMyBetsSection();
       } else if (sec === "account") {
         main.innerHTML = renderAccountSection();
+      } else if (sec === "virtuals") {
+        main.innerHTML = renderVirtualsSection();
       } else {
         main.innerHTML = renderSportsAndHomeSection(sec);
       }
@@ -2490,14 +2797,12 @@
         <div class="space-y-3">
           ${renderSectionBackHeader(headingTitle, WINPI_STATE.sectionContextLabel + " \u2022 " + feedStatusText)}
 
-          <!-- SPORT FILTER STRIP -->
           <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
             ${sportPills}
           </div>
 
           ${upcomingDateBar}
 
-          <!-- 1UP / 2UP TOGGLE + SYNC CONTROLS -->
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 px-3.5 py-2.5 flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-extrabold text-white">Show 1UP &amp; 2UP Markets</div>
@@ -2517,7 +2822,6 @@
             </div>
           </div>
 
-          <!-- SECTION HEADER -->
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-sm font-black text-white">${escapeHtml(headingTitle)} (${matches.length})</h2>
             <button type="button" onclick="navigateToSection('leagues', 'Leagues & Countries')"
@@ -2526,7 +2830,6 @@
             </button>
           </div>
 
-          <!-- SCROLLABLE MATCH LIST -->
           <div class="space-y-3 winpi-scroll-panel pr-0.5">
             ${displaySlice.length > 0
               ? displaySlice.map(renderMatchCard).join("")
@@ -2539,7 +2842,6 @@
             }
           </div>
 
-          <!-- CASINO PREVIEW STRIP WITH CUSTOM GAME ARTWORK -->
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between">
               <span class="text-xs font-black text-white">WINPI Casino &amp; Crash (&pi; Only)</span>
@@ -2676,7 +2978,7 @@
     }
 
     // =========================================================================
-    // 10. POPULAR & MATCH ANALYTICS + OUTRIGHTS + VIRTUALS + PI ADS MANAGER
+    // 10. POPULAR & MATCH ANALYTICS + OUTRIGHTS + PI ADS MANAGER
     // =========================================================================
     function openMatchAnalytics(matchId) {
       WINPI_STATE.matchAnalyticsId = matchId;
@@ -2988,44 +3290,6 @@
       `;
     }
 
-    function renderVirtualsSection() {
-      const virtualFixtures = [
-        { id: "virt-fb-1", title: "WINPI Virtual Premier Cup", home: "London Red Virtual", away: "Madrid Royal Virtual", odds: { home: 2.05, draw: 3.35, away: 3.40 } },
-        { id: "virt-fb-2", title: "WINPI Virtual Champions", home: "Milan Blue Virtual", away: "Munich Star Virtual", odds: { home: 2.50, draw: 3.25, away: 2.75 } },
-        { id: "virt-bk-1", title: "WINPI Virtual Hoop Arena", home: "LA Gold Virtual", away: "Boston Green Virtual", odds: { home: 1.85, draw: 0, away: 1.95 } }
-      ];
-      return `
-        <div class="space-y-3 winpi-scroll-panel pr-0.5">
-          ${renderSectionBackHeader("WINPI Virtuals", "Instant virtual sports simulations in Pi (\u03c0)")}
-          ${virtualFixtures.map(vf => `
-            <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2 text-xs">
-              <div class="flex items-center justify-between">
-                <span class="font-black text-amber-300">${escapeHtml(vf.title)}</span>
-                <span class="px-2 py-0.5 rounded bg-purple-950 text-amber-300 font-bold text-[10px]">LIVE SIM</span>
-              </div>
-              <div class="font-extrabold text-white text-sm">${escapeHtml(vf.home)} vs ${escapeHtml(vf.away)}</div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="toggleBetSelection('${vf.id}', 'Virtual 1X2', '1', ${vf.odds.home})"
-                  class="flex-1 py-2 px-2 rounded-lg border text-xs flex items-center justify-between cursor-pointer ${isPickSelected(vf.id, 'Virtual 1X2', '1') ? 'bg-amber-400 text-[#180b30] font-black' : 'bg-[#150a29] text-white border-purple-500/25 font-bold'}">
-                  <span>1</span><span>${vf.odds.home.toFixed(2)}</span>
-                </button>
-                ${vf.odds.draw > 0 ? `
-                  <button type="button" onclick="toggleBetSelection('${vf.id}', 'Virtual 1X2', 'X', ${vf.odds.draw})"
-                    class="flex-1 py-2 px-2 rounded-lg border text-xs flex items-center justify-between cursor-pointer ${isPickSelected(vf.id, 'Virtual 1X2', 'X') ? 'bg-amber-400 text-[#180b30] font-black' : 'bg-[#150a29] text-white border-purple-500/25 font-bold'}">
-                    <span>X</span><span>${vf.odds.draw.toFixed(2)}</span>
-                  </button>
-                ` : ""}
-                <button type="button" onclick="toggleBetSelection('${vf.id}', 'Virtual 1X2', '2', ${vf.odds.away})"
-                  class="flex-1 py-2 px-2 rounded-lg border text-xs flex items-center justify-between cursor-pointer ${isPickSelected(vf.id, 'Virtual 1X2', '2') ? 'bg-amber-400 text-[#180b30] font-black' : 'bg-[#150a29] text-white border-purple-500/25 font-bold'}">
-                  <span>2</span><span>${vf.odds.away.toFixed(2)}</span>
-                </button>
-              </div>
-            </div>
-          `).join("")}
-        </div>
-      `;
-    }
-
     function renderAdsManagerSection() {
       return `
         <div class="space-y-3 winpi-scroll-panel pr-0.5">
@@ -3058,7 +3322,7 @@
       const fb = document.getElementById("pi-ad-feedback");
       if (adType === "rewarded") {
         WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + 0.10).toFixed(4));
-        recordAccountStatement("Pi Ad Reward", "Rewarded Ad Bonus", 0.10, "CREDIT", "AD-" + Date.now().toString().slice(-4));
+        recordStatement("REWARD AD", "Pi Rewarded Ad Bonus", 0.10, "Credited");
         updateWalletDisplays();
         if (fb) fb.textContent = "Rewarded ad completed: +0.10 \u03c0 credited to WINPI balance.";
       } else if (fb) {
@@ -3067,321 +3331,111 @@
     }
 
     // =========================================================================
-    // 11. WINPI CASINO SECTION (WITH IMAGE/ARTWORK ON EVERY GAME ICON)
+    // 11. VIRTUALS, MY PICKS (ACTIVE vs WON/SETTLED + INSPECT) & ACCOUNT STATEMENTS
     // =========================================================================
-    function renderCasinoSection() {
-      const cats = ["ALL", "Exclusives", "Slots", "Crash", "Gameshows", "Hot Games"];
-      const filtered = WINPI_STATE.casinoCategory === "ALL"
-        ? WINPI_CASINO_GAMES
-        : WINPI_CASINO_GAMES.filter(g => g.category === WINPI_STATE.casinoCategory);
-
-      const recentCards = WINPI_STATE.recentlyPlayedCasino.map(title => {
-        const found = WINPI_CASINO_GAMES.find(g => g.name === title) || WINPI_CASINO_GAMES[12];
-        return `
-          <button type="button" onclick="openCasinoGame('${found.id}')"
-            class="px-3 py-2 rounded-xl bg-[#211140] border border-purple-500/25 text-left shrink-0 hover:border-amber-400 cursor-pointer">
-            <div class="text-xs font-extrabold text-white">${escapeHtml(found.name)}</div>
-            <div class="text-[10px] text-amber-300 font-bold">Play Again &bull; &pi;</div>
-          </button>
-        `;
-      }).join("");
-
-      return `
-        <div class="space-y-3">
-          ${renderSectionBackHeader("WINPI Casino & Arcade", "Exclusives, Slots, Crash, Gameshows & Hot Games (\u03c0 Only)")}
-
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            ${cats.map(cat => `
-              <button type="button" onclick="setCasinoCategory('${cat}')"
-                class="px-3 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap border cursor-pointer ${
-                  WINPI_STATE.casinoCategory === cat
-                    ? "bg-amber-400 text-[#180b30] border-amber-300"
-                    : "bg-[#211140] text-purple-100 border-purple-500/30"
-                }">
-                ${cat === "ALL" ? "All WINPI Games (" + WINPI_CASINO_GAMES.length + ")" : cat}
-              </button>
-            `).join("")}
-          </div>
-
-          <div class="space-y-1.5">
-            <div class="text-xs font-black text-purple-200 px-0.5">Recently Played</div>
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-              ${recentCards}
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 winpi-scroll-panel pr-0.5">
-            ${filtered.map(g => `
-              <button type="button" onclick="openCasinoGame('${g.id}')"
-                class="p-2.5 rounded-xl bg-gradient-to-br from-[#27144d] via-[#1c0e38] to-[#120826] text-white text-left flex flex-col justify-between gap-2 border border-purple-500/30 hover:border-amber-400 transition cursor-pointer">
-                ${renderCasinoGameArtwork(g, false)}
-                <div class="flex items-center justify-between gap-1">
-                  <span class="text-[10px] font-black px-2 py-0.5 rounded bg-amber-400 text-[#180b30]">${escapeHtml(g.badge)}</span>
-                  <span class="text-[10px] font-bold text-purple-200">${escapeHtml(g.category)}</span>
-                </div>
-                <div class="text-xs font-black leading-snug text-white">${escapeHtml(g.name)}</div>
-              </button>
-            `).join("")}
-          </div>
-        </div>
-      `;
-    }
-
-    function setCasinoCategory(cat) {
-      WINPI_STATE.casinoCategory = cat;
-      renderCurrentSection();
-    }
-
-    let activeCasinoGameObj = WINPI_CASINO_GAMES[0];
-
-    function openCasinoGame(gameId) {
-      const game = WINPI_CASINO_GAMES.find(g => g.id === gameId) || WINPI_CASINO_GAMES[0];
-      activeCasinoGameObj = game;
-
-      if (!WINPI_STATE.recentlyPlayedCasino.includes(game.name)) {
-        WINPI_STATE.recentlyPlayedCasino.unshift(game.name);
-        if (WINPI_STATE.recentlyPlayedCasino.length > 8) {
-          WINPI_STATE.recentlyPlayedCasino.pop();
-        }
-        saveUserVault();
-      }
-
-      document.getElementById("casino-game-title").textContent = game.name;
-      document.getElementById("casino-game-cat").textContent = game.category + " \u2022 WINPI Arcade (\u03c0 Only)";
-      document.getElementById("casino-modal-artwork-wrap").innerHTML = renderCasinoGameArtwork(game, false);
-      document.getElementById("casino-multiplier-readout").textContent = game.mult.toFixed(2) + "x";
-      document.getElementById("casino-round-status").textContent = "Balance: " + formatPi(WINPI_STATE.balancePi) + " \u2022 Ready for round.";
-      document.getElementById("casino-play-modal").classList.remove("hidden");
-    }
-
-    function closeCasinoModal() {
-      document.getElementById("casino-play-modal").classList.add("hidden");
-      renderCurrentSection();
-    }
-
-    function playCasinoRound(mode) {
-      const inp = document.getElementById("casino-stake-input");
-      const stake = parseFloat(inp ? inp.value : "0") || 0;
-      const statusEl = document.getElementById("casino-round-status");
-      const multEl = document.getElementById("casino-multiplier-readout");
-
-      if (stake <= 0) {
-        statusEl.textContent = "Enter a valid \u03c0 stake amount.";
-        return;
-      }
-      if (stake > WINPI_STATE.balancePi) {
-        statusEl.textContent = "Insufficient \u03c0 balance (" + formatPi(WINPI_STATE.balancePi) + "). Deposit \u03c0 first.";
-        return;
-      }
-
-      WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi - stake).toFixed(4));
-      const baseMult = mode === "boost" ? activeCasinoGameObj.mult * 1.45 : activeCasinoGameObj.mult;
-      const roll = ((Math.sin(Date.now() % 97) + 1) / 2);
-      const won = mode === "boost" ? roll > 0.25 : roll > 0.22;
-
-      if (won) {
-        const appliedMult = mode === "boost"
-          ? Number(Math.max(2.0, Math.min(baseMult, 6.5)).toFixed(2))
-          : Number(Math.max(1.35, Math.min(baseMult, 5.0)).toFixed(2));
-        const winAmt = Number((stake * appliedMult).toFixed(4));
-        WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + winAmt).toFixed(4));
-        recordAccountStatement("Casino Win", activeCasinoGameObj.name + " Win (" + appliedMult.toFixed(2) + "x)", winAmt, "CREDIT", activeCasinoGameObj.id);
-        multEl.textContent = appliedMult.toFixed(2) + "x WIN";
-        statusEl.textContent = "Round won! +" + formatPi(winAmt) + " credited \u2022 Balance: " + formatPi(WINPI_STATE.balancePi);
-      } else {
-        recordAccountStatement("Casino Round", activeCasinoGameObj.name + " Stake", stake, "DEBIT", activeCasinoGameObj.id);
-        multEl.textContent = "1.00x";
-        statusEl.textContent = "Round settled (" + formatPi(stake) + " \u03c0) \u2022 Balance: " + formatPi(WINPI_STATE.balancePi);
-      }
-      updateWalletDisplays();
-    }
-
-    // =========================================================================
-    // 12. MY BETSLIPS (ACTIVE vs WON/SETTLED + DETAIL CASHOUT) & ACCOUNT
-    // =========================================================================
-    function setMyBetsFilter(tab) {
-      WINPI_STATE.myBetsFilter = tab;
-      renderCurrentSection();
-    }
-
-    function openBetDetailModal(betId) {
-      evaluateAndSettleMatureBets();
-      const bet = WINPI_STATE.myBets.find(b => b.id === betId);
-      if (!bet) return;
-      WINPI_STATE.selectedBetDetailId = betId;
-
-      const isActive = bet.status === "Active";
-      const cashoutValue = Number((Number(bet.stake || 0) * 0.85).toFixed(4));
-      document.getElementById("bet-detail-title").textContent = "Betslip #" + bet.id + " (" + bet.status + ")";
-      document.getElementById("bet-detail-subtitle").textContent = "Placed: " + (bet.placedAt || bet.dateLabel) + " \u2022 Total Odds: " + Number(bet.totalOdds || 1).toFixed(2);
-
-      const legsHtml = (bet.legs || []).map((leg, i) => `
-        <div class="p-3 rounded-xl bg-[#160b2c] border border-purple-500/25 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-[10px] font-bold text-purple-300">#${i + 1} &bull; ${escapeHtml(leg.league || "WINPI League")} &bull; ${escapeHtml(leg.scheduleText || bet.dateLabel)}</div>
-            <div class="font-extrabold text-white text-xs mt-0.5">${escapeHtml(leg.matchLabel || "Match Selection")}</div>
-            <div class="text-[11px] text-amber-300 font-bold mt-0.5">${escapeHtml(leg.market || "1X2")}: <span class="underline">${escapeHtml(leg.pick || "-")}</span></div>
-          </div>
-          <span class="px-2.5 py-1 rounded-lg bg-[#28154d] border border-amber-400/30 font-black text-amber-300 text-xs">
-            @ ${Number(leg.odd || 1).toFixed(2)}
-          </span>
-        </div>
-      `).join("");
-
-      document.getElementById("bet-detail-body").innerHTML = `
-        <div class="p-3 rounded-xl bg-[#150a29] border border-purple-500/25 grid grid-cols-3 gap-2 text-center">
-          <div>
-            <div class="text-[10px] text-purple-300">Stake</div>
-            <div class="font-black text-white">${formatPi(bet.stake)}</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-purple-300">Total Odds</div>
-            <div class="font-black text-amber-300">${Number(bet.totalOdds || 1).toFixed(2)}</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-purple-300">${bet.status === "Won" ? "Won Payout" : "Est. Return"}</div>
-            <div class="font-black text-amber-400">${formatPi(bet.payout)}</div>
-          </div>
-        </div>
-
-        <div class="text-[11px] text-purple-200 flex items-center justify-between px-1">
-          <span>Status: <strong class="text-amber-300">${escapeHtml(bet.outcomeLabel || bet.status)}</strong></span>
-          <span>${isActive ? ("Settles after: " + escapeHtml(bet.settleTimeLabel || bet.dateLabel)) : ("Settled: " + escapeHtml(bet.settledAt || bet.dateLabel))}</span>
-        </div>
-
-        <div class="space-y-2">
-          <div class="text-[11px] font-black uppercase text-purple-300">Selected Matches (${(bet.legs || []).length})</div>
-          ${legsHtml || '<div class="text-purple-200">No selections recorded.</div>'}
-        </div>
-
-        ${isActive ? `
-          <div class="pt-2 border-t border-purple-500/25 space-y-2">
-            <button type="button" onclick="cashoutActiveBet('${escapeHtml(bet.id)}')"
-              class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#180b30] font-black text-xs cursor-pointer shadow">
-              Cashout Active Betslip (${formatPi(cashoutValue)})
-            </button>
-            <div class="text-[10px] text-center text-purple-200">
-              Active betslips remain saved even if you close or log out of WINPI until match time completes.
-            </div>
-          </div>
-        ` : `
-          <div class="pt-2 border-t border-purple-500/25">
-            <button type="button" onclick="reuseSettledBet('${escapeHtml(bet.id)}')"
-              class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-black text-xs cursor-pointer">
-              Reuse Selections in New Betslip
-            </button>
-          </div>
-        `}
-      `;
-
-      document.getElementById("bet-detail-modal").classList.remove("hidden");
-    }
-
-    function closeBetDetailModal() {
-      document.getElementById("bet-detail-modal").classList.add("hidden");
-    }
-
-    function cashoutActiveBet(betId) {
-      const bet = WINPI_STATE.myBets.find(b => b.id === betId);
-      if (!bet || bet.status !== "Active") return;
-      const cashoutPayout = Number((Number(bet.stake || 0) * 0.85).toFixed(4));
-      WINPI_STATE.balancePi = Number((WINPI_STATE.balancePi + cashoutPayout).toFixed(4));
-      bet.status = "Settled";
-      bet.outcomeLabel = "Cashed Out";
-      bet.payout = cashoutPayout;
-      bet.settledAt = formatDateDDMMYYYY(getAnchorDate()) + " " + formatTime24(getAnchorDate().getHours(), getAnchorDate().getMinutes());
-
-      recordAccountStatement("Cashout", "Active Betslip #" + bet.id + " Cashout", cashoutPayout, "CREDIT", bet.id);
-      updateWalletDisplays();
-      closeBetDetailModal();
-      renderCurrentSection();
-    }
-
-    function reuseSettledBet(betId) {
-      const bet = WINPI_STATE.myBets.find(b => b.id === betId);
-      if (!bet || !Array.isArray(bet.legs)) return;
-      WINPI_STATE.betslip = bet.legs.map(x => ({ ...x }));
-      saveUserVault();
-      updateWalletDisplays();
-      closeBetDetailModal();
-      openBetslipModal();
-    }
-
-    function renderMyBetsSection() {
-      evaluateAndSettleMatureBets();
-      const activeBets = WINPI_STATE.myBets.filter(b => b && b.status === "Active");
-      const settledBets = WINPI_STATE.myBets.filter(b => b && b.status !== "Active");
-      const currentTab = WINPI_STATE.myBetsFilter === "SETTLED" ? "SETTLED" : "ACTIVE";
-      const listToShow = currentTab === "ACTIVE" ? activeBets : settledBets;
+    function renderVirtualsSection() {
+      const virtualFixtures = getSortedActiveMatches(WINPI_MATCHES).slice(0, 4).map((m, i) => ({
+        id: "v-" + (i + 1),
+        league: "WINPI Virtual League",
+        home: "Virtual " + m.home,
+        away: "Virtual " + m.away,
+        schedule: getMatchScheduleText(m),
+        oddH: m.odds.home,
+        oddD: m.odds.draw || 3.25,
+        oddA: m.odds.away
+      }));
 
       return `
         <div class="space-y-3 winpi-scroll-panel pr-0.5">
-          ${renderSectionBackHeader("My WINPI Betslips", "Tap any betslip to inspect picks or Cashout while Active")}
-
-          <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 flex items-center justify-between">
-            <div>
-              <div class="text-xs font-black text-white">Active (${activeBets.length}) &bull; Won / Settled (${settledBets.length})</div>
-              <div class="text-[11px] text-purple-200">Saved persistently on @${escapeHtml(WINPI_STATE.username)}</div>
+          ${renderSectionBackHeader("WINPI Virtuals", "Simulated Pioneer fixtures in Pi (\u03c0)")}
+          ${virtualFixtures.map(vf => `
+            <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2">
+              <div class="text-[11px] font-bold text-amber-300">${escapeHtml(vf.league)} &bull; ${escapeHtml(vf.schedule)}</div>
+              <div class="text-sm font-black text-white">${escapeHtml(vf.home)} vs ${escapeHtml(vf.away)}</div>
+              <div class="flex gap-1.5">
+                <button type="button" onclick="toggleBetSelection('${vf.id}', 'Virtual 1X2', '1', ${vf.oddH})"
+                  class="flex-1 py-2 px-2 rounded-lg border text-xs font-bold flex justify-between cursor-pointer ${isPickSelected(vf.id, 'Virtual 1X2', '1') ? 'bg-amber-400 text-[#180b30] font-black' : 'bg-[#150a29] text-white border-purple-500/25'}">
+                  <span>1</span><span>${vf.oddH.toFixed(2)}</span>
+                </button>
+                <button type="button" onclick="toggleBetSelection('${vf.id}', 'Virtual 1X2', 'X', ${vf.oddD})"
+                  class="flex-1 py-2 px-2 rounded-lg border text-xs font-bold flex justify-between cursor-pointer ${isPickSelected(vf.id, 'Virtual 1X2', 'X') ? 'bg-amber-400 text-[#180b30] font-black' : 'bg-[#150a29] text-white border-purple-500/25'}">
+                  <span>X</span><span>${vf.oddD.toFixed(2)}</span>
+                </button>
+                <button type="button" onclick="toggleBetSelection('${vf.id}', 'Virtual 1X2', '2', ${vf.oddA})"
+                  class="flex-1 py-2 px-2 rounded-lg border text-xs font-bold flex justify-between cursor-pointer ${isPickSelected(vf.id, 'Virtual 1X2', '2') ? 'bg-amber-400 text-[#180b30] font-black' : 'bg-[#150a29] text-white border-purple-500/25'}">
+                  <span>2</span><span>${vf.oddA.toFixed(2)}</span>
+                </button>
+              </div>
             </div>
-            <button type="button" onclick="openBetslipModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-[#180b30] text-xs font-black cursor-pointer">
-              New Betslip
-            </button>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function setMyBetsFilter(tabName) {
+      WINPI_STATE.myBetsFilter = tabName;
+      renderCurrentSection();
+    }
+
+    function renderMyBetsSection() {
+      const activeList = WINPI_STATE.myBets.filter(b => b.status === "Active Pick");
+      const settledList = WINPI_STATE.myBets.filter(b => b.status !== "Active Pick");
+      const visibleList = WINPI_STATE.myBetsFilter === "settled" ? settledList : activeList;
+
+      return `
+        <div class="space-y-3 winpi-scroll-panel pr-0.5">
+          ${renderSectionBackHeader("My WINPI Picks & History", "Tap any betslip to view picks or cash out \u2022 Settled in Pi (\u03c0)")}
+
+          <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-xs font-black text-white">@${escapeHtml(WINPI_STATE.username)} &bull; Betslips</div>
+                <div class="text-[11px] text-purple-200">Balance: ${formatPi(WINPI_STATE.balancePi)}</div>
+              </div>
+              <button type="button" onclick="openBetslipModal()" class="px-3 py-1.5 rounded-lg bg-amber-400 text-[#180b30] text-xs font-black cursor-pointer">
+                Open Betslip
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 bg-[#140928] p-1 rounded-xl border border-purple-500/25 text-xs font-extrabold">
+              <button type="button" onclick="setMyBetsFilter('active')"
+                class="py-2 rounded-lg cursor-pointer ${WINPI_STATE.myBetsFilter === 'active' ? 'bg-amber-400 text-[#180b30]' : 'text-purple-200'}">
+                Active (${activeList.length})
+              </button>
+              <button type="button" onclick="setMyBetsFilter('settled')"
+                class="py-2 rounded-lg cursor-pointer ${WINPI_STATE.myBetsFilter === 'settled' ? 'bg-amber-400 text-[#180b30]' : 'text-purple-200'}">
+                Won / Settled (${settledList.length})
+              </button>
+            </div>
           </div>
 
-          <!-- ACTIVE vs WON / SETTLED TABS -->
-          <div class="grid grid-cols-2 gap-1.5 bg-[#150a29] p-1 rounded-xl border border-purple-500/25 text-xs font-black">
-            <button type="button" onclick="setMyBetsFilter('ACTIVE')"
-              class="py-2 rounded-lg cursor-pointer ${currentTab === "ACTIVE" ? "bg-amber-400 text-[#180b30]" : "text-purple-200 hover:bg-white/5"}">
-              Active (${activeBets.length})
-            </button>
-            <button type="button" onclick="setMyBetsFilter('SETTLED')"
-              class="py-2 rounded-lg cursor-pointer ${currentTab === "SETTLED" ? "bg-amber-400 text-[#180b30]" : "text-purple-200 hover:bg-white/5"}">
-              Won / Settled (${settledBets.length})
-            </button>
-          </div>
-
-          ${listToShow.length === 0
+          ${visibleList.length === 0
             ? `<div class="p-6 bg-[#211140] rounded-xl border border-purple-500/25 text-center text-xs text-purple-200">
-                ${currentTab === "ACTIVE"
-                  ? "No Active betslips right now. Place a pick and tap it here anytime to inspect or Cashout."
-                  : "No Won or Settled betslips yet. Completed matches move here automatically."}
+                No ${WINPI_STATE.myBetsFilter === 'settled' ? 'won or settled' : 'active'} betslips right now.
               </div>`
-            : listToShow.map(b => {
-                const isAct = b.status === "Active";
-                const coOffer = Number((Number(b.stake || 0) * 0.85).toFixed(2));
-                const badgeCls = b.status === "Won"
-                  ? "bg-emerald-400 text-[#102418]"
-                  : (isAct ? "bg-amber-400 text-[#180b30]" : "bg-purple-900 text-purple-100");
+            : visibleList.map(b => {
+                const legsCount = Array.isArray(b.legs) ? b.legs.length : 0;
+                const firstLeg = legsCount > 0 ? b.legs[0].matchLabel : "WINPI Pick";
+                const cashoutOffer = Number((b.stake * 0.85).toFixed(4));
                 return `
-                  <div class="p-3.5 bg-[#211140] rounded-xl border border-purple-500/30 hover:border-amber-400/60 space-y-2 text-xs transition">
-                    <div onclick="openBetDetailModal('${escapeHtml(b.id)}')" class="cursor-pointer space-y-1.5">
-                      <div class="flex items-center justify-between font-black">
-                        <span class="text-white">#${escapeHtml(b.id)} &bull; ${(b.legs || []).length} Pick(s)</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${badgeCls}">${escapeHtml(b.outcomeLabel || b.status)}</span>
-                      </div>
-                      <div class="text-[11px] text-purple-200 truncate">
-                        ${(b.legs || []).map(l => escapeHtml(l.matchLabel + " (" + l.pick + ")")).join(" \u2022 ")}
-                      </div>
-                      <div class="text-[10px] text-purple-300">
-                        ${isAct ? ("Match window: " + escapeHtml(b.settleTimeLabel || b.dateLabel)) : ("Settled: " + escapeHtml(b.settledAt || b.dateLabel))}
-                      </div>
-                      <div class="flex justify-between font-bold pt-1.5 border-t border-purple-500/20 text-purple-100">
-                        <span>Stake: ${formatPi(b.stake)} (@${Number(b.totalOdds || 1).toFixed(2)})</span>
-                        <span class="text-amber-300">${b.status === "Won" ? "Won: " : "Return: "}${formatPi(b.payout)}</span>
-                      </div>
+                  <div onclick="openInspectBetslipModal('${escapeHtml(b.id)}')"
+                    class="p-3.5 bg-[#211140] hover:bg-[#28154d] rounded-xl border border-purple-500/25 space-y-1.5 text-xs cursor-pointer transition">
+                    <div class="flex justify-between font-black">
+                      <span class="text-white">#${escapeHtml(b.id)} &bull; ${legsCount} ${legsCount === 1 ? 'leg' : 'legs'}</span>
+                      <span class="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 text-[11px]">${escapeHtml(b.status)}</span>
                     </div>
-
-                    <div class="flex gap-2 pt-1">
-                      <button type="button" onclick="openBetDetailModal('${escapeHtml(b.id)}')"
-                        class="flex-1 py-2 rounded-lg bg-[#150a29] hover:bg-[#2c1657] border border-purple-400/30 text-amber-300 font-extrabold cursor-pointer">
-                        Inspect Betslip &gt;
-                      </button>
-                      ${isAct ? `
-                        <button type="button" onclick="cashoutActiveBet('${escapeHtml(b.id)}')"
-                          class="flex-1 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#180b30] font-black cursor-pointer">
-                          Cashout (${formatPi(coOffer)})
-                        </button>
-                      ` : ""}
+                    <div class="text-xs font-bold text-purple-100 truncate">${escapeHtml(firstLeg)}${legsCount > 1 ? ' +' + (legsCount - 1) + ' more' : ''}</div>
+                    <div class="text-[11px] text-purple-300">Match Date: ${escapeHtml(b.dateLabel)} &bull; Tap to inspect</div>
+                    <div class="flex items-center justify-between font-bold pt-1.5 border-t border-purple-500/20 text-purple-100">
+                      <span>Stake: ${formatPi(b.stake)}</span>
+                      <span>Return: ${formatPi(b.payout)}</span>
+                      ${b.status === "Active Pick"
+                        ? `<button type="button" onclick="event.stopPropagation(); cashoutActiveBetslip('${escapeHtml(b.id)}')"
+                            class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-[#180b30] text-[11px] font-black cursor-pointer">
+                            Cashout ${formatPi(cashoutOffer)}
+                          </button>`
+                        : `<span class="text-[11px] text-amber-300 font-extrabold">Details &gt;</span>`
+                      }
                     </div>
                   </div>
                 `;
@@ -3392,13 +3446,9 @@
     }
 
     function renderAccountSection() {
-      evaluateAndSettleMatureBets();
-      const activeCount = WINPI_STATE.myBets.filter(b => b && b.status === "Active").length;
-      const settledCount = WINPI_STATE.myBets.filter(b => b && b.status !== "Active").length;
-
       return `
         <div class="space-y-3 winpi-scroll-panel pr-0.5">
-          ${renderSectionBackHeader("My Account", "Pi (\u03c0) Wallet, Betslips, Statements & Logout")}
+          ${renderSectionBackHeader("My Account", "Pi (\u03c0) Wallet, Statements, Withdraw & Logout")}
 
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-4 space-y-3">
             <div class="flex items-center justify-between">
@@ -3417,38 +3467,32 @@
                 Withdraw (&pi;)
               </button>
             </div>
-
-            <button type="button" onclick="navigateToSection('mybets', 'My Betslips')"
-              class="w-full py-2.5 px-3 rounded-xl bg-[#150a29] hover:bg-[#2c1657] border border-purple-400/30 flex items-center justify-between text-xs font-extrabold text-amber-300 cursor-pointer">
-              <span>My Betslips (Active: ${activeCount} &bull; Won/Settled: ${settledCount})</span>
-              <span>Open &gt;</span>
-            </button>
           </div>
 
-          <!-- ACCOUNT STATEMENTS BRANCH -->
+          <!-- STATEMENTS BRANCH INSIDE MY ACCOUNT -->
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-3.5 space-y-2 text-xs">
             <div class="flex items-center justify-between">
               <span class="font-black text-amber-300">Statements (${WINPI_STATE.statements.length})</span>
-              <span class="text-[10px] text-purple-300">All &pi; Activity Saved</span>
+              <span class="text-[10px] text-purple-300">Saved per Pioneer</span>
             </div>
             ${WINPI_STATE.statements.length === 0
-              ? `<div class="text-purple-200 text-[11px]">No statements recorded yet. Deposits, Betslips, Cashouts, Wins, and Withdrawals appear here.</div>`
-              : `<div class="space-y-1.5 max-h-64 overflow-y-auto winpi-drawer-scroll pr-0.5">
-                  ${WINPI_STATE.statements.map(st => {
-                    const isCredit = st.direction === "CREDIT";
-                    return `
-                      <div class="p-2.5 rounded-lg bg-[#150a29] border border-purple-500/20 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                          <div class="font-extrabold text-white truncate">${escapeHtml(st.title)}</div>
-                          <div class="text-[10px] text-purple-300">${escapeHtml(st.type)} &bull; ${escapeHtml(st.timestamp)} &bull; Bal: ${formatPi(st.balanceAfter)}</div>
-                        </div>
-                        <span class="font-black whitespace-nowrap ${isCredit ? "text-emerald-400" : "text-amber-300"}">
-                          ${isCredit ? "+" : "-"}${formatPi(st.amount)}
-                        </span>
+              ? `<div class="text-purple-200 text-[11px]">No statements recorded yet. Deposits, betslips, cashouts, won picks, and withdrawals appear here.</div>`
+              : WINPI_STATE.statements.map(st => {
+                  const amt = Number(st.amount || 0);
+                  const sign = amt > 0 ? "+" : "";
+                  return `
+                    <div class="p-2.5 rounded-lg bg-[#150a29] border border-purple-500/20 flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-bold text-white truncate">${escapeHtml(st.title)}</div>
+                        <div class="text-[10px] text-purple-300">${escapeHtml(st.type)} &bull; ${escapeHtml(st.time)} &bull; ${escapeHtml(st.status)}</div>
                       </div>
-                    `;
-                  }).join("")}
-                </div>`
+                      <div class="text-right shrink-0">
+                        <div class="font-black ${amt >= 0 ? 'text-amber-300' : 'text-purple-200'}">${sign}${formatPi(amt)}</div>
+                        <div class="text-[10px] text-purple-400">Bal: ${formatPi(st.balanceAfter)}</div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")
             }
           </div>
 
@@ -3472,7 +3516,7 @@
           <!-- LOGOUT BRANCH -->
           <div class="bg-[#211140] rounded-xl border border-purple-500/25 p-4 space-y-2 text-xs">
             <div class="font-black text-white">Logout</div>
-            <div class="text-purple-200 text-[11px]">Your balance, active betslips, settled history, and statements stay saved when you log back in.</div>
+            <div class="text-purple-200 text-[11px]">Your balance, betslips, and statements stay saved for @${escapeHtml(WINPI_STATE.username)}.</div>
             <button id="btn-account-logout" type="button" onclick="logoutFromWinpi()"
               class="w-full py-2.5 rounded-xl bg-[#150a29] hover:bg-[#2c1657] border border-amber-400/40 text-amber-300 font-black cursor-pointer">
               Logout
@@ -3483,10 +3527,7 @@
     }
 
     function logoutFromWinpi() {
-      saveUserVault();
-      try {
-        localStorage.removeItem(WINPI_SESSION_ACTIVE_KEY);
-      } catch (e) {}
+      saveUserAccountState();
       WINPI_STATE.authenticated = false;
       WINPI_STATE.navigationHistory = [{ section: "home", label: "Home Overview", sport: "ALL", country: null, league: null }];
       document.getElementById("winpi-app").classList.add("hidden");
@@ -3504,7 +3545,7 @@
     }
 
     // =========================================================================
-    // 13. SEARCH MODAL & UTILITIES
+    // 12. SEARCH MODAL & UTILITIES
     // =========================================================================
     function openSearchModal() {
       document.getElementById("search-modal").classList.remove("hidden");
@@ -3581,34 +3622,13 @@
     }
 
     // =========================================================================
-    // 14. INITIALIZATION (RESTORES ACTIVE SESSION UNTIL LOGOUT IS CLICKED)
+    // 13. INITIALIZATION
     // =========================================================================
     populateCountrySelect();
     setAuthMode("signup");
     syncNetworkBadge();
     updateBottomAndMenuCounts();
-
-    (function restorePioneerSessionOnBoot() {
-      try {
-        const rememberedUser = localStorage.getItem("winpi_last_active_user");
-        const isSessionLoggedIn = localStorage.getItem(WINPI_SESSION_ACTIVE_KEY) === "1";
-        if (rememberedUser) {
-          const handleInput = document.getElementById("pioneer-handle-input");
-          if (handleInput) handleInput.value = rememberedUser;
-          WINPI_STATE.username = rememberedUser;
-          loadUserVault(rememberedUser);
-          const countrySel = document.getElementById("pioneer-country-select");
-          if (countrySel && WINPI_STATE.country) {
-            countrySel.value = WINPI_STATE.country;
-          }
-          if (isSessionLoggedIn) {
-            enterWinpiHome();
-            return;
-          }
-        }
-      } catch (e) {}
-      fetchMatches();
-    })();
+    fetchMatches();
   </script>
 </body>
 </html>
