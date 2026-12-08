@@ -1,9 +1,9 @@
-
 /**
- * WINPI Sports Feed Endpoint (/api/matches)
- * Reads SPORTS_API_KEY from Vercel Environment Variables when configured,
- * filters out finished ("FT") fixtures, formats schedules cleanly, and
- * provides resilient fallback fixtures so WINPI never shows an empty screen.
+ * WINPI Dual-Provider Sports Feed Endpoint (/api/matches)
+ * Aggregates live and upcoming fixtures from:
+ *  1) API-Sports (process.env.SPORTS_API_KEY)
+ *  2) football-data.org (process.env.FOOTBALL_DATA_API_KEY)
+ * Excludes finished ("FT") fixtures and deduplicates across both providers.
  */
 
 const FALLBACK_MATCHES = [
@@ -16,7 +16,7 @@ const FALLBACK_MATCHES = [
     away: "Liverpool FC",
     status: "LIVE",
     inMatchesFeed: true,
-    date: "2026-12-01T15:00:00.000Z",
+    date: "2026-12-08T15:00:00.000Z",
     minuteMark: 64,
     liveScore: "1 - 1",
     odds: { home: 4.49, draw: 4.03, away: 1.82 },
@@ -36,7 +36,7 @@ const FALLBACK_MATCHES = [
     away: "AC Milan",
     status: "LIVE",
     inMatchesFeed: true,
-    date: "2026-12-01T18:45:00.000Z",
+    date: "2026-12-08T18:45:00.000Z",
     minuteMark: 53,
     liveScore: "2 - 1",
     odds: { home: 1.92, draw: 3.55, away: 3.90 },
@@ -56,7 +56,7 @@ const FALLBACK_MATCHES = [
     away: "FC Barcelona",
     status: "UPCOMING",
     inMatchesFeed: true,
-    date: "2026-12-02T21:00:00.000Z",
+    date: "2026-12-09T21:00:00.000Z",
     minuteMark: 0,
     liveScore: "0 - 0",
     odds: { home: 2.18, draw: 3.60, away: 3.15 },
@@ -71,8 +71,18 @@ const FALLBACK_MATCHES = [
 
 function normalizeStatus(rawStatus) {
   const s = String(rawStatus || "").toUpperCase();
-  if (s === "FT" || s === "AET" || s === "PEN" || s === "FINISHED") return "FT";
-  if (s === "1H" || s === "2H" || s === "HT" || s === "LIVE" || s === "IN_PLAY") return "LIVE";
+  if (
+    s === "FT" || s === "AET" || s === "PEN" || s === "FINISHED" ||
+    s === "AWARDED" || s === "CANCELLED" || s === "POSTPONED" || s === "SUSPENDED"
+  ) {
+    return "FT";
+  }
+  if (
+    s === "1H" || s === "2H" || s === "HT" || s === "ET" ||
+    s === "LIVE" || s === "IN_PLAY" || s === "PAUSED"
+  ) {
+    return "LIVE";
+  }
   return "UPCOMING";
 }
 
@@ -97,7 +107,10 @@ function scoreClubTier(teamName, leagueName) {
   if (ELITE_CLUBS.some(c => t.includes(c))) rating += 26;
   else if (STRONG_CLUBS.some(c => t.includes(c))) rating += 15;
 
-  if (lg.includes("premier league") || lg.includes("serie a") || lg.includes("laliga") || lg.includes("bundesliga") || lg.includes("ligue 1") || lg.includes("champions league")) {
+  if (
+    lg.includes("premier league") || lg.includes("serie a") || lg.includes("laliga") ||
+    lg.includes("bundesliga") || lg.includes("ligue 1") || lg.includes("champions league")
+  ) {
     rating += 8;
   }
   if (t.includes("u21") || t.includes("u20") || t.includes("u19") || t.includes("u17") || t.includes("ii") || t.includes("reserves")) {
@@ -113,7 +126,7 @@ function scoreClubTier(teamName, leagueName) {
 }
 
 function buildRealisticMarketOdds(homeName, awayName, leagueName, status, goalsHome, goalsAway, elapsed) {
-  const homePower = scoreClubTier(homeName, leagueName) + 4; // Home advantage
+  const homePower = scoreClubTier(homeName, leagueName) + 4;
   const awayPower = scoreClubTier(awayName, leagueName);
 
   const scoreDiff = (Number(goalsHome) || 0) - (Number(goalsAway) || 0);
@@ -129,10 +142,10 @@ function buildRealisticMarketOdds(homeName, awayName, leagueName, status, goalsH
   }
 
   const remaining = Math.max(0.12, 1 - drawProb);
-  let homeProb = remaining * rawHomeProb;
-  let awayProb = remaining * (1 - rawHomeProb);
+  const homeProb = remaining * rawHomeProb;
+  const awayProb = remaining * (1 - rawHomeProb);
 
-  const margin = 1.055; // Realistic sportsbook overround
+  const margin = 1.055;
   const clampOdd = (p) => Number(Math.max(1.12, Math.min(18.0, margin / Math.max(0.055, p))).toFixed(2));
 
   const oh = clampOdd(homeProb);
@@ -178,88 +191,163 @@ function buildRealisticMarketOdds(homeName, awayName, leagueName, status, goalsH
   };
 }
 
+function createWinpiMatch(raw) {
+  const status = normalizeStatus(raw.status);
+  if (status === "FT") return null;
+
+  const home = String(raw.home || "Home Team").trim();
+  const away = String(raw.away || "Away Team").trim();
+  const league = String(raw.league || "Global League").trim();
+  const country = String(raw.country || "International").trim();
+  const sport = String(raw.sport || "Football").trim();
+  const goalsHome = Number(raw.goalsHome || 0);
+  const goalsAway = Number(raw.goalsAway || 0);
+  const minuteMark = Number(raw.minuteMark || 0);
+  const marketOdds = buildRealisticMarketOdds(home, away, league, status, goalsHome, goalsAway, minuteMark);
+
+  return {
+    id: String(raw.id || ("fx-" + home + "-" + away).toLowerCase().replace(/[^a-z0-9]+/g, "-")),
+    sport,
+    country,
+    league,
+    home,
+    away,
+    status,
+    inMatchesFeed: true,
+    date: raw.date || new Date().toISOString(),
+    minuteMark,
+    liveScore: goalsHome + " - " + goalsAway,
+    odds: marketOdds.odds,
+    up1: marketOdds.up1,
+    up2: marketOdds.up2,
+    dc: marketOdds.dc,
+    btts: marketOdds.btts,
+    ou25: marketOdds.ou25,
+    hcap: marketOdds.hcap
+  };
+}
+
+async function fetchFromApiSports(apiKey, dateParam) {
+  if (!apiKey) return [];
+  const url = "https://v3.football.api-sports.io/fixtures?date=" + encodeURIComponent(dateParam);
+  const resp = await fetch(url, {
+    method: "GET",
+    headers: { "x-apisports-key": apiKey }
+  });
+  if (!resp.ok) throw new Error("API-Sports HTTP " + resp.status);
+  const data = await resp.json();
+  const list = Array.isArray(data && data.response) ? data.response : [];
+
+  return list
+    .map((item, idx) => {
+      const stShort = item && item.fixture && item.fixture.status ? item.fixture.status.short : "NS";
+      return createWinpiMatch({
+        id: "apisports-" + ((item && item.fixture && item.fixture.id) || (idx + 1)),
+        sport: "Football",
+        country: (item && item.league && item.league.country) || "International",
+        league: (item && item.league && item.league.name) || "Global League",
+        home: (item && item.teams && item.teams.home && item.teams.home.name) || ("Home " + (idx + 1)),
+        away: (item && item.teams && item.teams.away && item.teams.away.name) || ("Away " + (idx + 1)),
+        status: stShort,
+        date: (item && item.fixture && item.fixture.date) || new Date().toISOString(),
+        minuteMark: (item && item.fixture && item.fixture.status && item.fixture.status.elapsed) || 0,
+        goalsHome: item && item.goals ? item.goals.home : 0,
+        goalsAway: item && item.goals ? item.goals.away : 0
+      });
+    })
+    .filter(Boolean);
+}
+
+async function fetchFromFootballData(token, dateParam) {
+  if (!token) return [];
+  const url = "https://api.football-data.org/v4/matches?dateFrom=" + encodeURIComponent(dateParam) + "&dateTo=" + encodeURIComponent(dateParam);
+  const resp = await fetch(url, {
+    method: "GET",
+    headers: { "X-Auth-Token": token }
+  });
+  if (!resp.ok) throw new Error("football-data.org HTTP " + resp.status);
+  const data = await resp.json();
+  const list = Array.isArray(data && data.matches) ? data.matches : [];
+
+  return list
+    .map((m, idx) => {
+      const rawSt = m && m.status ? m.status : "SCHEDULED";
+      const mappedSt = (rawSt === "IN_PLAY" || rawSt === "PAUSED") ? "LIVE" : (rawSt === "FINISHED" ? "FT" : "UPCOMING");
+      const ftScore = m && m.score && m.score.fullTime ? m.score.fullTime : {};
+      return createWinpiMatch({
+        id: "fd-" + ((m && m.id) || (idx + 1)),
+        sport: "Football",
+        country: (m && m.area && m.area.name) || "International",
+        league: (m && m.competition && m.competition.name) || "European Competition",
+        home: (m && m.homeTeam && m.homeTeam.shortName) || (m && m.homeTeam && m.homeTeam.name) || ("Home " + (idx + 1)),
+        away: (m && m.awayTeam && m.awayTeam.shortName) || (m && m.awayTeam && m.awayTeam.name) || ("Away " + (idx + 1)),
+        status: mappedSt,
+        date: (m && m.utcDate) || new Date().toISOString(),
+        minuteMark: Number((m && m.minute) || 0),
+        goalsHome: typeof ftScore.home === "number" ? ftScore.home : 0,
+        goalsAway: typeof ftScore.away === "number" ? ftScore.away : 0
+      });
+    })
+    .filter(Boolean);
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "s-maxage=120, stale-while-revalidate=300");
 
-  const apiKey = process.env.SPORTS_API_KEY;
-  if (!apiKey) {
-    const activeFallback = FALLBACK_MATCHES.filter(m => m.status !== "FT");
+  const apiSportsKey = process.env.SPORTS_API_KEY;
+  const footballDataKey = process.env.FOOTBALL_DATA_API_KEY;
+
+  const dateParam = (req && req.query && req.query.date)
+    ? String(req.query.date)
+    : new Date().toISOString().slice(0, 10);
+
+  const providersUsed = [];
+  const combined = [];
+
+  const tasks = [
+    apiSportsKey
+      ? fetchFromApiSports(apiSportsKey, dateParam).then(items => {
+          if (items.length > 0) providersUsed.push("api-sports");
+          return items;
+        }).catch(() => [])
+      : Promise.resolve([]),
+    footballDataKey
+      ? fetchFromFootballData(footballDataKey, dateParam).then(items => {
+          if (items.length > 0) providersUsed.push("football-data");
+          return items;
+        }).catch(() => [])
+      : Promise.resolve([])
+  ];
+
+  const results = await Promise.all(tasks);
+  results.forEach(arr => {
+    if (Array.isArray(arr)) combined.push(...arr);
+  });
+
+  const seen = new Set();
+  const deduped = [];
+  combined.forEach(m => {
+    if (!m || m.status === "FT") return;
+    const key = (m.sport + "|" + m.home + "|" + m.away).toLowerCase().replace(/\s+/g, " ");
+    if (seen.has(key)) return;
+    seen.add(key);
+    deduped.push(m);
+  });
+
+  if (deduped.length > 0) {
     return res.status(200).json({
-      source: "winpi-fallback",
-      liveProviderConnected: false,
-      matches: activeFallback
-    });
-  }
-
-  try {
-    const dateParam = (req && req.query && req.query.date)
-      ? String(req.query.date)
-      : new Date().toISOString().slice(0, 10);
-
-    const endpoint = "https://v3.football.api-sports.io/fixtures?date=" + encodeURIComponent(dateParam);
-    const response = await fetch(endpoint, {
-      method: "GET",
-      headers: {
-        "x-apisports-key": apiKey
-      }
-    });
-
-    if (!response.ok) {
-      throw new Error("Upstream sports API returned status " + response.status);
-    }
-
-    const payload = await response.json();
-    const rawList = Array.isArray(payload && payload.response) ? payload.response : [];
-
-    const mapped = rawList
-      .map((item, idx) => {
-        const stShort = item && item.fixture && item.fixture.status ? item.fixture.status.short : "NS";
-        const status = normalizeStatus(stShort);
-        if (status === "FT") return null;
-
-        const homeName = (item && item.teams && item.teams.home && item.teams.home.name) || ("Home Team " + (idx + 1));
-        const awayName = (item && item.teams && item.teams.away && item.teams.away.name) || ("Away Team " + (idx + 1));
-        const leagueName = (item && item.league && item.league.name) || "Global League";
-        const goalsHome = item && item.goals && typeof item.goals.home === "number" ? item.goals.home : 0;
-        const goalsAway = item && item.goals && typeof item.goals.away === "number" ? item.goals.away : 0;
-        const elapsed = (item && item.fixture && item.fixture.status && item.fixture.status.elapsed) || 0;
-        const marketOdds = buildRealisticMarketOdds(homeName, awayName, leagueName, status, goalsHome, goalsAway, elapsed);
-
-        return {
-          id: "api-fx-" + ((item && item.fixture && item.fixture.id) || (idx + 1)),
-          sport: "Football",
-          country: (item && item.league && item.league.country) || "International",
-          league: leagueName,
-          home: homeName,
-          away: awayName,
-          status,
-          inMatchesFeed: true,
-          date: (item && item.fixture && item.fixture.date) || new Date().toISOString(),
-          minuteMark: elapsed,
-          liveScore: goalsHome + " - " + goalsAway,
-          odds: marketOdds.odds,
-          up1: marketOdds.up1,
-          up2: marketOdds.up2,
-          dc: marketOdds.dc,
-          btts: marketOdds.btts,
-          ou25: marketOdds.ou25,
-          hcap: marketOdds.hcap
-        };
-      })
-      .filter(Boolean);
-
-    return res.status(200).json({
-      source: "api-sports",
+      source: providersUsed.join("+") || "dual-sports",
+      providers: providersUsed,
       liveProviderConnected: true,
-      matches: mapped.length > 0 ? mapped : FALLBACK_MATCHES.filter(m => m.status !== "FT")
-    });
-  } catch (err) {
-    console.error("WINPI /api/matches error:", err && err.message ? err.message : err);
-    return res.status(200).json({
-      source: "winpi-fallback",
-      liveProviderConnected: false,
-      matches: FALLBACK_MATCHES.filter(m => m.status !== "FT")
+      matches: deduped
     });
   }
+
+  return res.status(200).json({
+    source: "winpi-fallback",
+    providers: [],
+    liveProviderConnected: false,
+    matches: FALLBACK_MATCHES.filter(m => m.status !== "FT")
+  });
 };
